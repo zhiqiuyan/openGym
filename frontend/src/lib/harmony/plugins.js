@@ -243,12 +243,24 @@ export const BackupFolder = UNSUPPORTED('BackupFolder')
 export const BarIcons = UNSUPPORTED('BarIcons')
 export const DeviceAuth = UNSUPPORTED('DeviceAuth')
 export const Install = UNSUPPORTED('Install')
-export const LiveActivity = UNSUPPORTED('LiveActivity')
+export const LiveActivity = {
+  status: (opts) => nativeCall('LiveActivity', 'status', opts),
+  update: (opts) => nativeCall('LiveActivity', 'update', opts),
+  end: (opts) => nativeCall('LiveActivity', 'end', opts),
+  drain: (opts) => nativeCall('LiveActivity', 'drain', opts),
+  ack: (opts) => nativeCall('LiveActivity', 'ack', opts),
+  addListener: (event, cb) => addNativeListener(`LiveActivity.${event}`, cb),
+}
 export const NudgeCheck = UNSUPPORTED('NudgeCheck')
 export const Print = UNSUPPORTED('Print')
 export const RestAlert = UNSUPPORTED('RestAlert')
 export const WatchBridge = UNSUPPORTED('WatchBridge')
-export const WidgetBridge = UNSUPPORTED('WidgetBridge')
+export const WidgetBridge = {
+  write: (opts) => nativeCall('WidgetBridge', 'write', opts),
+  drain: (opts) => nativeCall('WidgetBridge', 'drain', opts),
+  ack: (opts) => nativeCall('WidgetBridge', 'ack', opts),
+  addListener: (event, cb) => addNativeListener(`WidgetBridge.${event}`, cb),
+}
 export const AppleHealth = UNSUPPORTED('AppleHealth')
 
 // ---------------------------------------------------------------------------

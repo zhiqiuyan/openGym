@@ -42,6 +42,8 @@ import { HttpPlugin } from '../plugins/HttpPlugin';
 import { GymReminderPlugin } from '../plugins/GymReminderPlugin';
 import { HealthConnectPlugin } from '../plugins/HealthConnectPlugin';
 import { BleScalePlugin } from '../plugins/scale/BleScalePlugin';
+import { LiveActivityPlugin } from '../plugins/LiveActivityPlugin';
+import { WidgetBridgePlugin } from '../plugins/WidgetBridgePlugin';
 
 @Entry
 @Component
@@ -79,6 +81,10 @@ struct Index {
     this.bridge.register('Scale', this.bleScale);
     this.bridge.register('Channel', new ChannelPlugin());
     this.bridge.register('Capacitor', new CapacitorPlugin());
+    // The workout on the Live View (实况窗): a capsule and a card showing the time and the state.
+    this.bridge.register('LiveActivity', new LiveActivityPlugin());
+    // The desktop card's snapshot: written here, read by WorkoutCardFormAbility.
+    this.bridge.register('WidgetBridge', new WidgetBridgePlugin());
 
     // The events the page waits for.
     this.appPlugin.setEmitter(this.bridge);
