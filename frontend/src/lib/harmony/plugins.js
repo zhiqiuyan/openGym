@@ -248,12 +248,7 @@ export const NudgeCheck = UNSUPPORTED('NudgeCheck')
 export const Print = UNSUPPORTED('Print')
 export const RestAlert = UNSUPPORTED('RestAlert')
 export const WatchBridge = UNSUPPORTED('WatchBridge')
-export const WidgetBridge = {
-  write: (opts) => nativeCall('WidgetBridge', 'write', opts),
-  drain: (opts) => nativeCall('WidgetBridge', 'drain', opts),
-  ack: (opts) => nativeCall('WidgetBridge', 'ack', opts),
-  addListener: (event, cb) => addNativeListener(`WidgetBridge.${event}`, cb),
-}
+export const WidgetBridge = UNSUPPORTED('WidgetBridge')
 export const AppleHealth = UNSUPPORTED('AppleHealth')
 
 // ---------------------------------------------------------------------------
