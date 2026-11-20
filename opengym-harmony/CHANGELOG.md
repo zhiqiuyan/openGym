@@ -13,14 +13,14 @@ Release 附件名带版本号，另附 `.sha256` 与 `SHA256SUMS`。`/releases/l
 ## 1.4.5 (2026-11-18)
 
 - 版本号从本版起对齐上游 openGym（此前鸿蒙版用独立版本线 1.0.0–1.3.0）
-- 同步上游 v1.4.5 全部功能：循环训练（Circuit/AMRAP/EMOM/Tabata）、分享卡片、语音提示、每日问卷/日志、进度照片对比、计划导入导出、实况窗
+- 同步上游 v1.4.5 全部功能：循环训练（Circuit/AMRAP/EMOM/Tabata）、分享卡片、语音提示、每日问卷/日志、进度照片对比、计划导入导出（实况窗为上游功能，鸿蒙版未落地，见下）
 - 补齐蓝牙体重秤 Scale 插件的 Web 端 shim，两端插件表对齐
 - 个人信息页新增「徽章」区：右侧直接显示已固定的徽章（未固定时显示已得数量），点开可固定最多 3 枚；此前只有「统计 → 连续周 → 等级」一处入口，且没有训练记录时根本不绘制，等于找不到
 - 个人信息页「体重」数值后不再带右箭头，与身高、出生年等字段的排版一致（点按仍进「集成」）
 - 顶部渐变模糊（HDS 标题栏效果）：页面上滑时状态栏下方的内容渐次虚化并沉入背景，静止时无效果、滚动 64vp 达到满值，与 `HdsNavigation` 的 `titleBar.scrollEffectOpts`（`GRADIENT_BLUR`，`blurEffectiveStartOffset 0` / `blurEffectiveEndOffset 64`）同一条曲线；原生壳是一个 Web 组件，滚动发生在其内部，故由页面侧 `components/TopBlur.jsx` 实现
 - 包体瘦身：清掉历次构建遗留的哈希命名 chunk，HAP 由 284 MB 降至 246 MB（动作媒体 13109 个文件未动）
 - 桌面卡片（Form Kit）：本周运动热力图，一格一天、颜色随当天训练量加深，今天描边、未来留灰；快照沿用 web 侧 `buildWidgetSnapshot` 的 `heatmap` 字段，经 `WidgetBridge` 写入首选项、卡片进程独立读取绘制；仅提供 2×2 一种尺寸，格子压缩至 15vp 以适配小卡内容区
-- 实况窗（Live View Kit）：运动中在状态栏胶囊与锁屏/通知中心卡片显示当前动作、组数/重量与计时（休息倒计时、运动累计）；复用 `buildLiveActivity` 的状态，原生 `LiveActivityPlugin` 映射为 `WORKOUT` 实况窗。**需在 AppGallery Connect 开通 Live View Kit 并申请 WORKOUT 场景权限后才显示**，未开通时 `status()` 返回不支持、功能自动关闭
+- 实况窗（Live View Kit）：r8 曾以 `LiveActivityPlugin` 接入 `WORKOUT` 场景，前置条件是 AGC 开通 Live View Kit 并申请 WORKOUT 场景权限。2026-11-20 用户拍板删除：未开通权限时该能力恒为降级态，不产生用户价值。原生插件 / 注册 / Web shim / Kit 白名单已全部移除；上游 `lib/live-activity.js` 是本版训练状态快照的公共代码（在鸿蒙平台本就返回 null），保持不变；桌面卡片不受影响
 
 ## 1.2.0 (2026-11-13)
 

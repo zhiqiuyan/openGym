@@ -412,9 +412,8 @@ const KNOWN_KITS = [
   // Health Service Kit (HUAWEI 运动健康) and Connectivity Kit (BLE scale), both used by the
   // HarmonyOS-only plugins and both shipped since 1.1.0/1.2.0.
   '@kit.HealthServiceKit', '@kit.ConnectivityKit',
-  // Live View Kit (实况窗) and Form Kit (桌面卡片), both added with the workout Live View and
-  // the week-heatmap desktop card.
-  '@kit.LiveViewKit', '@kit.FormKit'
+  // Form Kit (桌面卡片): the week-heatmap desktop card.
+  '@kit.FormKit'
 ]
 // The modules that are imported by their own path rather than through a kit.
 const KNOWN_MODULES = ['@ohos.app.ability.common']
