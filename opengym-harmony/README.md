@@ -103,7 +103,7 @@ DevEco Studio 里点运行最省事。但如果要脚本化出包，注意三个
 ```bash
 # 1. 工程路径必须是纯 ASCII
 #    hvigor 会把 C:\Users\<中文用户名> 按错误编码读成乱码，工程路径含中文时
-#    hvigorw.bat 的参数也会乱。先复制到 D:\ogsrc 这样的纯 ASCII 路径再编译。
+#    hvigorw.bat 的参数也会乱。先复制到 C:\ogsrc 这样的纯 ASCII 路径再编译。
 
 # 2. HOME 指向纯 ASCII 路径，让 hvigor 缓存不落在中文用户目录下
 export JAVA_HOME="C:/Program Files/Huawei/DevEco Studio/jbr"
