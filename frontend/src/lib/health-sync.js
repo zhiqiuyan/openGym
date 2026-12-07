@@ -29,10 +29,6 @@ import { exerciseNameFor } from './i18n-core.js'
 import { EXIDX } from './exercises.js'
 import { speedUnitOf } from './speed.js'
 
-// The HarmonyOS edition holds only the basic 锻炼记录概要（写）scope: body weight is a high-tier
-// scope an individual developer cannot be granted. Keep weigh-ins out of the Health link here.
-const HARMONY = import.meta.env.VITE_HARMONY === '1'
-
 export const HEALTH_FILE = 'opengym-health.json'
 // How many ids of records the store refused are remembered (syncOnce, `refused`).
 export const REFUSED_MAX = 50
@@ -148,14 +144,7 @@ async function syncOnce(S, h) {
   const allowed = await kcalAllowed(p, h)
   h = allowed.h
   // Segments (the sets, #816) only for Health Connect. Adding them rewrites each workout once.
-  const records = healthRecords(S, { nameOf, speedUnit: speedUnitOf(S), kcal: allowed.kcal, segments: p.platform === 'android' })
-  // Weigh-ins are neither written nor remembered as written on HarmonyOS. Recording them as
-  // written without a write would silently lose history if the weight scope is granted later.
-  const scoped = HARMONY ? { sessions: records.sessions, weights: [] } : records
-  const written = HARMONY
-    ? Object.fromEntries(Object.entries(h.written).filter(([, v]) => v?.k !== 'weight'))
-    : h.written
-  const plan = planSync(scoped, written, goneIds(S))
+  const plan = planSync(healthRecords(S, { nameOf, speedUnit: speedUnitOf(S), kcal: allowed.kcal, segments: p.platform === 'android' }), h.written, goneIds(S))
   const nothing = !plan.sessions.length && !plan.weights.length && !plan.remove.sessions.length && !plan.remove.weights.length
   if (nothing) {
     if (!h.error) return h
@@ -209,20 +198,7 @@ export async function enableHealth(S) {
   if (!p) return { ok: false, reason: 'unsupported' }
   const st = await p.HC.status().catch(() => ({ status: 'unsupported' }))
   if (st.status !== 'available') return { ok: false, reason: st.status }
-  // A thrown authorisation call is NOT the user declining a prompt. On HarmonyOS it means the
-  // Health Service Kit could not complete the request at all (AGC project / Health Kit data-type
-  // approval / signed build missing). Keep the two apart so the UI can say what actually needs
-  // doing instead of blaming a permission the user was never offered.
-  let granted = st.granted
-  if (!granted) {
-    let res
-    try {
-      res = await p.HC.requestPermissions()
-    } catch (e) {
-      return { ok: false, reason: 'unavailable', detail: e?.message || '' }
-    }
-    granted = !!res?.granted
-  }
+  const granted = st.granted || (await p.HC.requestPermissions().catch(() => ({ granted: false }))).granted
   if (!granted) return { ok: false, reason: 'denied' }
   const h = await loadHealth()
   // The default ask includes active energy (optional: refusing it keeps the rest on).
@@ -332,13 +308,7 @@ export async function enableRead(kind, getState, { apply = null } = {}) {
   // The history permission only where Health Connect has it (status says so); Apple Health has none.
   const history = kind === 'weight' && p.platform !== 'ios' && st.history === true
   const read = kind === 'body' ? BODY_READS : kind === 'vitals' ? VITAL_READS : kind === 'sport' ? SPORT_READS : history ? [perm, 'history'] : [perm]
-  let res
-  try {
-    res = await p.HC.requestPermissions({ read, write: [] })
-  } catch (e) {
-    // Same distinction as enableHealth(): a Kit failure is not a declined permission.
-    return { ok: false, reason: 'unavailable', detail: e?.message || '' }
-  }
+  const res = await p.HC.requestPermissions({ read, write: [] }).catch(() => null)
   // Apple Health never says whether reading was allowed (that it was refused is itself private):
   // `read` is then missing, and a refusal just reads nothing. Body composition: any one of them.
   const ok = res && (res.read ? res.read[perm] !== false : true)
@@ -382,7 +352,8 @@ async function readOnce(getState, force, now, applyFn) {
   if (!p) return cached
   const src = srcOf(p.platform)
   const every = force ? RESUME_EVERY_MS : READ_EVERY_MS
-  let h = { ...(await loadHealth()) }
+  const was = await loadHealth()
+  let h = { ...was }
   let error = null
   // `decide` runs on a copy first: an update that changes nothing would still stamp and push.
   const apply = (decide, fn = decide) => {
@@ -482,7 +453,10 @@ async function readOnce(getState, force, now, applyFn) {
   }
 
   h.readError = error
-  await saveHealth(h)
-  told(h)
+  // A pass runs on every save, a set tick included: one that found nothing new writes no file.
+  if (Object.keys(h).some(k => h[k] !== was[k] && JSON.stringify(h[k]) !== JSON.stringify(was[k]))) {
+    await saveHealth(h)
+    told(h)
+  }
   return h
 }

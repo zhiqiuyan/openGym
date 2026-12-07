@@ -7,7 +7,7 @@ export const LANGS = {
   en: 'English', de: 'Deutsch', 'de-CH': 'Deutsch (Schweiz)', es: 'Español', fr: 'Français',
   it: 'Italiano', pt: 'Português (Portugal)', 'pt-BR': 'Português (Brasil)', pl: 'Polski', cs: 'Čeština', lt: 'Lietuvių',
   tr: 'Türkçe', ru: 'Русский', uk: 'Українська', zh: '简体中文', 'zh-TW': '繁體中文',
-  ko: '한국어', hi: 'हिन्दी', bn: 'বাংলা', th: 'ไทย', hu: 'Magyar', sv: 'Svenska', ar: 'العربية',
+  ja: '日本語', ko: '한국어', hi: 'हिन्दी', bn: 'বাংলা', th: 'ไทย', hu: 'Magyar', sv: 'Svenska', ar: 'العربية',
   id: 'Bahasa Indonesia', vi: 'Tiếng Việt', fa: 'فارسی', da: 'Dansk'
 }
 // Languages with exercise instructions / names, generated from catalogue/i18n by
@@ -18,7 +18,6 @@ import { shownNameOf } from './exercise-aliases.js'
 export { INSTR_LANGS, EXERCISE_NAME_LANGS }
 // Languages rendered right-to-left; i18n.js setLang applies the direction from this.
 export const RTL_LANGS = new Set(['ar', 'fa'])
-// The Chinese packs. Their exercise names are the established terms in Chinese, so the
 // English original in brackets is noise rather than context, and the mixed script makes a
 // long list of names hard to scan.
 export const CJK_LANGS = new Set(['zh', 'zh-TW'])
@@ -26,7 +25,7 @@ export const DATE_LOCALES = {
   en: 'en-GB', de: 'de-DE', 'de-CH': 'de-CH', es: 'es-ES', fr: 'fr-FR', it: 'it-IT',
   pt: 'pt-PT', 'pt-BR': 'pt-BR',
   pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', uk: 'uk-UA', zh: 'zh-CN', 'zh-TW': 'zh-TW',
-  ko: 'ko-KR', hi: 'hi-IN', bn: 'bn-BD-u-nu-latn', th: 'th-TH', hu: 'hu-HU', sv: 'sv-SE',
+  ja: 'ja-JP', ko: 'ko-KR', hi: 'hi-IN', bn: 'bn-BD-u-nu-latn', th: 'th-TH', hu: 'hu-HU', sv: 'sv-SE',
   ar: 'ar-u-nu-latn', id: 'id-ID', vi: 'vi-VN', cs: 'cs-CZ', lt: 'lt-LT', da: 'da-DK',
   // The planner uses Gregorian months; keep its labels and numeric inputs on the same calendar and digits.
   fa: 'fa-IR-u-ca-gregory-nu-latn'
@@ -191,23 +190,6 @@ export const instrFor = ex => {
 // Whether the steps instrFor shows are in the current language rather than the English fallback.
 export const instrTranslated = ex => !!(instr && ex && instr[ex.id])
 
-// Whether some of the steps are still in English. A pack may translate the steps it has
-// and leave the rest alone: a list half in the reader's language is more use than one in
-// English from the top, so the screen says so rather than claiming the list is translated.
-//
-// The check is on the text itself, not on a comparison with the English list: the English
-// steps are loaded lazily, so they may not be there yet, and a step can be untranslated
-// even when the list it belongs to is.
-export const instrPartial = ex => {
-  const own = instr && ex && instr[ex.id]
-  if (!own) return false
-  // Han characters mark a step as translated. A pack in a script without them (Arabic,
-  // Cyrillic) is never partial: it either has the steps or it does not.
-  const han = /[㐀-鿿]/
-  if (!own.some((s) => han.test(s))) return false
-  return own.some((s) => !han.test(s))
-}
-
 // A sentence or two on what the exercise is, in the current language when someone has written
 // it, otherwise in English. Empty for exercises nobody has described yet and for custom ones.
 export const descFor = ex => {
@@ -219,6 +201,16 @@ export const descFor = ex => {
 }
 
 // i18n.js hands over the loader here; core itself never imports a chunk.
+export const instrPartial = ex => {
+  const own = instr && ex && instr[ex.id]
+  if (!own) return false
+  // Han characters mark a step as translated. A pack in a script without them (Arabic,
+  // Cyrillic) is never partial: it either has the steps or it does not.
+  const han = /[㐀-鿿]/
+  if (!own.some((s) => han.test(s))) return false
+  return own.some((s) => !han.test(s))
+}
+
 export function _setDetailsLoader(fn) { detailsLoader = fn; detailsAsked = false; clearRetry() }
 
 // Called once the English packs (and the language's descriptions, if any) have loaded. A pack
@@ -251,6 +243,7 @@ export const exerciseOwnName = ex => {
   if (enOnly) return ex?.n || ''
   const translated = exerciseNames && ex && exerciseNames[ex.id]
   if (!translated) return ex?.n || ''
+  const own = sentenceCase(translated)
   // Some names (Burpee, Pilates, brand/model terms) are the established term in the target
   // language too. Repeating an identical loanword in parentheses adds noise rather than
   // context. Compared in the active language's own casing rules, not hardcoded to one —
@@ -258,8 +251,8 @@ export const exerciseOwnName = ex => {
   // (e.g. Turkish dotless i), which does not include any language shipped here today.
   return translated.toLocaleLowerCase(lang) === ex.n.toLocaleLowerCase('en')
       || !enParens
-    ? translated
-    : `${translated} ${englishInParens(ex.n)}`
+    ? own
+    : `${own} ${englishInParens(ex.n)}`
 }
 
 // In a right-to-left language the English title in brackets is a left-to-right run inside
@@ -276,6 +269,15 @@ const englishInParens = n => (RTL_LANGS.has(baseLang(lang)) ? `\u2068(${n})\u206
 // read all lower-case in every list, card and history row. A new pack goes here only when it
 // carries real casing; i18n-core.test.js checks this list against the packs themselves.
 export const CASED_NAME_LANGS = ['de', 'cs']
+// Lower-case packs for languages that never title-case (#1247): "Подъём На Носки И Приседание С
+// Гирей" reads like a bumpy road to a Russian speaker. Their names get a capital first letter
+// only, here in the text rather than with CSS, so the watch, widgets and Apple Health get it too,
+// and no capitalize class goes on top.
+export const SENTENCE_CASE_LANGS = ['ru', 'uk']
+const sentenceCase = n => (SENTENCE_CASE_LANGS.includes(baseLang(lang)) && n
+  ? n[0].toLocaleUpperCase(baseLang(lang)) + n.slice(1) : n)
+/** True where a translated catalogue name is shown in its own casing, without capitalize. */
+export const ownCasedNameLang = l => CASED_NAME_LANGS.includes(baseLang(l)) || SENTENCE_CASE_LANGS.includes(baseLang(l))
 
 // EXDB stores English names lower-case and the UI title-cases them with CSS. A pack in
 // CASED_NAME_LANGS carries its own casing and must not be cased again on top, so the class that
@@ -293,7 +295,7 @@ export const exerciseNameClass = ex => (shownNameOf(ex) ? '' : exerciseOwnNameCl
 // catalogue's rule (#290), for names stored lower-case. A name with no exercise behind it (an id
 // this build does not know) keeps the catalogue's rule: it is most likely a catalogue name.
 export const exerciseOwnNameClass = ex => (isOwnExercise(ex) ? '' : !enOnly && exerciseNames && ex && exerciseNames[ex.id]
-  && CASED_NAME_LANGS.includes(baseLang(lang)) ? '' : 'capitalize')
+  && ownCasedNameLang(lang) ? '' : 'capitalize')
 // lib/exercises.js knows which exercises are your own (isCustomEx, by where they live) and says
 // so here once it has loaded; this module stays free of the catalogue. Until then the flag decides.
 let isOwnExercise = ex => ex?.custom === true
