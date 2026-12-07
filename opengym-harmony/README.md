@@ -6,7 +6,7 @@ Capacitor 插件调用接到鸿蒙系统能力上。品牌显示名「智练场�
 NOTICE、源码链接与 AGPL 归属保持不变。
 
 当前交付：**1.4.6 / versionCode 10012 / r18**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
-r18 未签名 HAP 已构建并校验，已发布到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.6>（HAP + `.sha256` + `SHA256SUMS`）；源码已推送至 `harmony` 分支（HEAD `17cf58bf`）。
+r18 未签名 HAP 已构建并校验，已发布到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.6>（HAP + `.sha256` + `SHA256SUMS`）；源码已推送至 `harmony` 分支，Release tag `harmony-v1.4.6` 指向提交 `17cf58bf`。
 
 ---
 
