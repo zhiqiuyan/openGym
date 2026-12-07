@@ -227,6 +227,13 @@ function Shell() {
   useEffect(() => { applyPrefs(S.theme, accent) }, [S.theme, accent])
   // Settings → Icons: openGym's own or the emoji (components/Glyph.jsx, index.css .glyph).
   useEffect(() => { document.documentElement.dataset.icons = S.icons === 'emoji' ? 'emoji' : 'opengym' }, [S.icons])
+  // HarmonyOS only: the HDS gradient blur (components/TopBlur.jsx) owns the top of the screen.
+  // Upstream's fixed status-bar frost (body::before) would sit above it as a hard band and hide
+  // the 0 -> 64vp ramp, so the stylesheet switches that layer off when this flag is set.
+  useEffect(() => {
+    if (HARMONY) document.documentElement.dataset.harmony = '1'
+    else delete document.documentElement.dataset.harmony
+  }, [])
   // Settings → Icons → your own streak flame and freeze: the tints around them come from their
   // colour (lib/streak-icons.js tintCss), one <style> per page, emptied on Reset to default.
   const ownTints = tintCss({ flameIcon: S.flameIcon, freezeIcon: S.freezeIcon })

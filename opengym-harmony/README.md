@@ -5,8 +5,8 @@ openGym 是开源的健身与体重记录工具，官方提供 Android（Capacit
 Capacitor 插件调用接到鸿蒙系统能力上。品牌显示名「智练场」只改展示文本，openGym 的版权、
 NOTICE、源码链接与 AGPL 归属保持不变。
 
-当前交付：**1.4.5 / versionCode 10007 / r12**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
-r12 未签名 HAP 已发布在 [harmony-v1.4.5 Release](https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.5)。
+当前交付：**1.4.6 / versionCode 10008 / r14**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
+r14 未签名 HAP 已构建并校验，尚未替换 Release 附件（线上仍是 harmony-v1.4.5 的 r12）。
 
 ---
 
@@ -65,9 +65,9 @@ opengym-harmony/
 `1.0.0`–`1.3.0` 是鸿蒙独立版本线；**从 `1.4.5` 起 `versionName` 与上游对齐**。
 `AppScope/app.json5` 是唯一版本来源：
 
-- `versionName 1.4.5` — 显示给用户，与上游一致
-- `versionCode 10007` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
-- `buildVersion 8`
+- `versionName 1.4.6` — 显示给用户，与上游一致
+- `versionCode 10008` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
+- `buildVersion 9`
 
 发版流程：
 
@@ -119,7 +119,7 @@ node hvigorw.js assembleHap --mode module -p product=default
 
 ```bash
 cd C:/HUAWEI/openGym/openGym/frontend
-VITE_MOBILE=1 VITE_HARMONY=1 VITE_HARMONY_VERSION=1.4.5 npx vite build --emptyOutDir false
+VITE_MOBILE=1 VITE_HARMONY=1 VITE_HARMONY_VERSION=1.4.6 npx vite build --emptyOutDir false
 cd C:/HUAWEI/openGym
 node _reachable.mjs --prune    # 清掉增量构建累积的哈希 chunk
 node _sync_min.mjs             # 同步 dist → rawfile
@@ -197,6 +197,14 @@ Resource 地址每次 seek 都慢读，循环跳回 0 会卡 1–5 秒。上游 
 `useClipInMemory` 在 MOBILE 构建下把 clip 读进内存（20–40 KB）再用 `blob:` 播放。鸿蒙构建带
 `VITE_MOBILE=1`，自动生效。前提是 MIME 正确：`.mp4` 以 `application/octet-stream` 返回浏览器会拒绝播放。
 
+### 5. 顶部状态栏的渐变模糊
+
+HDS 标题栏的 `GRADIENT_BLUR`（0 → 64vp）由页面侧 `components/TopBlur.jsx` + `.top-blur` 实现：
+原生壳只有一个 Web 组件，滚动发生在页面内部，原生材质层无法模糊 Web 自己画的内容。上游 1.4.6
+又加了一层固定的状态栏磨砂（`body::before`，z-index 30），会盖住渐变层（z-index 8）把过渡压成
+一道硬边；鸿蒙构建用 `data-harmony` 只停用这层静态磨砂，渐变层接管顶部区域，`#app` 的 `--sat`
+留白仍保证内容不钻到状态栏时钟下面。契约由 `src/lib/harmony-status-blur.test.js` 锁定。
+
 ---
 
 ## 七、原生能力对照
@@ -222,20 +230,21 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 在鸿蒙平台自动降级，不影响训练主流程。
 
 **已按用户决定删除的鸿蒙专属能力**：实况窗（Live View Kit）与桌面卡片（Form Kit）
-曾于 r8 引入，2026-11-20 移除。r12 包内无 `LiveViewKit` / `FormKit` 代码与资源，
+曾于 r8 引入，2026-11-20 移除。r14 包内无 `LiveViewKit` / `FormKit` 代码与资源，
 不再依赖 AGC 场景权限。详见 `CHANGELOG.md` 与 `../交付文档/新特性落地与降级清单.md`。
 
 ---
 
 ## 八、权限
 
-`entry/src/main/module.json5` 声明 10 项，每条带用户可读的理由（商店审核会看）：
+`entry/src/main/module.json5` 声明 11 项，每条带用户可读的理由（商店审核会看）：
 
 | 权限 | 用途 |
 | --- | --- |
 | `INTERNET` / `GET_NETWORK_INFO` | 连接 openGym 服务器 |
 | `KEEP_BACKGROUND_RUNNING` | 后台保持连接 |
 | `ACCESS_BLUETOOTH` | 蓝牙体重秤 |
+| `ACCELEROMETER` | 圣诞摇一摇雪花（Web 发起传感器权限请求，用户在弹窗确认） |
 | `LOCATION` / `APPROXIMATELY_LOCATION` | 健身房位置提醒 |
 | `CAMERA` | 扫码配对 |
 | `MEDIA_LOCATION` / `READ_IMAGEVIDEO` / `WRITE_IMAGEVIDEO` | 进度照片、自定义动作视频 |
@@ -244,7 +253,7 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 
 ## 九、体积
 
-r12 未签名 HAP 约 **235 MiB**（246,258,324 字节）：
+r14 未签名 HAP 约 **235 MiB**（246,439,797 字节）：
 
 | 部分 | 体积 | 说明 |
 | --- | --- | --- |
@@ -309,7 +318,9 @@ HarmonyOS 7 起 AGC 支持上传后自动重签，用于发布；不解决本地
 
 前端仅三处鸿蒙改动：`frontend/src/lib/harmony/`（新增兼容层）、
 `frontend/vite.config.js`（alias 仅在 `VITE_HARMONY=1` 生效）、`frontend/src/main.jsx`（同开关）。
-其他构建一行代码不受影响。上游 v1.4.5 于 2026-11-18 三方合并进来，中文语料与动作描述保留鸿蒙版翻译。
+其他构建一行代码不受影响。上游 v1.4.5 于 2026-11-18 三方合并进来，中文语料与动作描述保留鸿蒙版翻译；
+v1.4.6 的四项功能（圣诞日历 / 摇一摇雪花 / 全局自定义热身梯度 / 首页卡片拖拽排序）于 2026-12-07
+按功能域三方合并进来，鸿蒙专有的顶栏、CJK 排版、品牌名、个人信息卡与 AI 教练设置均保留。
 
 完整改动历史见 `CHANGELOG.md`；官方复用出处见 `../交付文档/官方复用清单.md`；
 版本基线与拍板项见 `../交付文档/复用与合规基线.md`。

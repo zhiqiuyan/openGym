@@ -315,6 +315,10 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 body::before{content:'';position:fixed;inset-inline:0;top:0;height:var(--sat);z-index:30;pointer-events:none;
   background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);
   -webkit-backdrop-filter:saturate(180%) blur(10px);backdrop-filter:saturate(180%) blur(10px)}
+/* HarmonyOS (1.4.6): that fixed frost sits above the HDS gradient layer (.top-blur, z-index 8),
+   turning its 0 -> 64vp ramp into a hard band at the status bar. The gradient layer owns the top
+   area here; #app still reserves --sat, so content never slides under the clock. */
+:root[data-harmony] body::before{display:none}
 #app{
   padding:calc(var(--sat) + var(--conn) + 8px) var(--pad) calc(88px + var(--sab));
   max-width:560px;margin:0 auto;
