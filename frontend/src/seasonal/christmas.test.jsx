@@ -50,6 +50,17 @@ describe('the snow', () => {
     expect(fall.querySelector('button, a, [tabindex]')).toBeNull()
   })
 
+  it('every flake is a snowflake SVG - no round dots mixed in', async () => {
+    const { Layer } = await load()
+    render(<Layer hidden={false} fresh />)
+    const flakes = host.querySelectorAll('.xm-flake')
+    expect(flakes.length).toBe(12)
+    flakes.forEach(f => {
+      expect(f.querySelector('.xm-flakesvg'), 'each flake draws a snowflake').not.toBeNull()
+      expect(f.textContent).toBe('')
+    })
+  })
+
   it('and is gone once every flake has landed', async () => {
     const { Layer } = await load()
     render(<Layer hidden={false} fresh />)

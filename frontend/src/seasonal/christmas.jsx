@@ -344,7 +344,8 @@ const SetSparkle = ({ at }) => (
 )
 
 /* A few flakes, each falling a few times at its own pace, then gone: about a minute in all. The
-   places and speeds come from a small fixed table, so the snow looks the same on every start. */
+   places and speeds come from a small fixed table, so the snow looks the same on every start.
+   Every one is drawn as a little snowflake: there are no round dots mixed in with them. */
 const FLAKES = [
   [6, 7, 13, 0, 18], [17, 5, 16, 4.5, -14], [29, 9, 12, 1.5, 22], [41, 6, 15, 7, -10], [52, 8, 14, 2.5, 16],
   [63, 5, 17, 5.5, -20], [74, 10, 13, 0.8, 12], [85, 6, 16, 3.4, -16], [94, 7, 14, 6.2, 10], [35, 4, 18, 9, 14],
@@ -355,10 +356,10 @@ function Snow({ few, onGone }) {
   const left = useRef(flakes.length)
   return <div className="xm-snowfall" aria-hidden="true">
     {flakes.map(([x, size, dur, delay, drift], i) => (
-      <span key={i} className={'xm-flake' + (i % 3 === 0 ? ' xm-star' : '')}
+      <span key={i} className="xm-flake"
         style={{ left: x + '%', '--s': size + 'px', '--d': dur + 's', '--delay': delay + 's', '--drift': drift + 'px' }}
         onAnimationEnd={e => { if (e.target === e.currentTarget && --left.current === 0) onGone() }}>
-        {i % 3 === 0 ? <Flake /> : null}
+        <Flake />
       </span>
     ))}
   </div>

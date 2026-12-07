@@ -818,18 +818,19 @@ h4.sec{
 /* HDS title-bar gradient blur (components/TopBlur.jsx). Nothing at the top of the page, the full
    effect 64px in: the same ramp as HdsNavigation's titleBar with scrollEffectType
    GRADIENT_BLUR and blurEffectiveStartOffset 0 / blurEffectiveEndOffset 64.
-   The mask is what makes it a gradient and not a band — the frost is at full strength along the
-   status bar and has faded out before the element's bottom edge, so no line is ever drawn across
-   the content. It sits under the sticky headers (z-index 20), which keep their own glass of their
-   own, and above the page, so what slides under the bar is what gets blurred. */
+   The mask is what makes it a gradient and not a band. Both the mask and the tint fade linearly
+   from the very top to the very bottom of the element — no opaque plateau, no early cut-off — so
+   the frost thins out at a steady rate and no hard line is ever drawn across the content. It sits
+   under the sticky headers (z-index 20), which keep their own glass of their own, and above the
+   page, so what slides under the bar is what gets blurred. */
 .top-blur{
   position:fixed;top:0;inset-inline:0;height:calc(var(--sat) + 56px);z-index:8;
   pointer-events:none;opacity:0;visibility:hidden;
   -webkit-backdrop-filter:blur(calc(var(--tb,0) * 20px)) saturate(180%);
   backdrop-filter:blur(calc(var(--tb,0) * 20px)) saturate(180%);
-  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 44%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0,#000 44%,transparent 100%);
-  background:linear-gradient(to bottom,var(--bg) 0,transparent 70%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,transparent 100%);
+  background:linear-gradient(to bottom,var(--bg) 0%,transparent 100%);
 }
 /* Reduced transparency: the frost goes and the same gradient carries the change on its own — the
    top of the screen still settles into the background colour instead of freezing mid-air. */

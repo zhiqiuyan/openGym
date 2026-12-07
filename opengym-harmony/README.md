@@ -5,8 +5,8 @@ openGym 是开源的健身与体重记录工具，官方提供 Android（Capacit
 Capacitor 插件调用接到鸿蒙系统能力上。品牌显示名「智练场」只改展示文本，openGym 的版权、
 NOTICE、源码链接与 AGPL 归属保持不变。
 
-当前交付：**1.4.6 / versionCode 10010 / r16**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
-r16 未签名 HAP 已构建并校验，尚未替换 Release 附件（线上仍是 harmony-v1.4.5 的 r12）。
+当前交付：**1.4.6 / versionCode 10011 / r17**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
+r17 未签名 HAP 已构建并校验，尚未替换 Release 附件（线上仍是 harmony-v1.4.5 的 r12）。
 
 ---
 
@@ -66,8 +66,8 @@ opengym-harmony/
 `AppScope/app.json5` 是唯一版本来源：
 
 - `versionName 1.4.6` — 显示给用户，与上游一致
-- `versionCode 10010` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
-- `buildVersion 11`
+- `versionCode 10011` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
+- `buildVersion 12`
 
 发版流程：
 
@@ -253,7 +253,7 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 
 ## 九、体积
 
-r16 未签名 HAP 约 **235 MiB**（246,466,628 字节）：
+r17 未签名 HAP 约 **235 MiB**（246,466,481 字节）：
 
 | 部分 | 体积 | 说明 |
 | --- | --- | --- |

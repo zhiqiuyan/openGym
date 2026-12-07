@@ -53,12 +53,12 @@
 .xm-snowfall{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 /* The snow globe (shake the phone): over the page like Santa's flight, under bars and sheets. */
 .xm-globe{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
+/* Every flake is drawn as a snowflake SVG - there are no round dots. The old dot form (a filled
+   circle) is gone, so the fall is all flakes of the same little six-armed shape at different sizes. */
 .xm-flake{
-  position:absolute;top:-16px;width:var(--s);height:var(--s);margin-left:calc(var(--s) / -2);
-  border-radius:50%;background:var(--xm-flake);opacity:0;
-  animation:xm-fall var(--d) linear var(--delay) 3 both;
+  position:absolute;top:-16px;width:calc(var(--s) * 1.8);height:calc(var(--s) * 1.8);margin-left:calc(var(--s) * -0.9);
+  opacity:0;animation:xm-fall var(--d) linear var(--delay) 3 both;
 }
-.xm-flake.xm-star{background:none;width:calc(var(--s) * 1.8);height:calc(var(--s) * 1.8)}
 .xm-flakesvg{display:block;width:100%;height:100%;fill:none;stroke:var(--xm-flake);stroke-width:1.6;stroke-linecap:round}
 @keyframes xm-fall{
   0%{transform:translate3d(0,0,0) rotate(0);opacity:0}
