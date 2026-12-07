@@ -263,6 +263,24 @@ describe('the spots', () => {
     expect(host.querySelector('.xm-lights.xm-still')).not.toBeNull()
     expect(host.querySelector('.xm-restflakes')).toBeNull()
   })
+
+  it('the fairy lights are only bulbs, their halo and a wire - no painted backdrop', async () => {
+    const { Deco } = await load()
+    render(<Deco spot="stats-hdr" />)
+    const strip = host.querySelector('.xm-lights')
+    expect(strip).not.toBeNull()
+    // wire + one glass drop + cap + two ridges + two glints per bulb, nothing else
+    expect(strip.querySelector(':scope > svg.xm-wire')).not.toBeNull()
+    const bulb = strip.querySelector('.xm-bulb svg')
+    expect(bulb).not.toBeNull()
+    for (const cls of ['xm-bulb-cap', 'xm-bulb-capline', 'xm-bulb-glass', 'xm-bulb-gleam', 'xm-bulb-gleam2']) {
+      expect(bulb.querySelector('.' + cls), cls).not.toBeNull()
+    }
+    for (const child of bulb.children) {
+      expect(['path', 'circle', 'ellipse']).toContain(child.tagName.toLowerCase())
+      expect(child.getAttribute('fill')).toBeNull()
+    }
+  })
 })
 
 describe('the advent card on Home', () => {

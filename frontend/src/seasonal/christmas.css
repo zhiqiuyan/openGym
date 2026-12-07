@@ -122,17 +122,24 @@
   pointer-events:none;z-index:0;
 }
 .xm-wire{position:absolute;left:0;top:0;width:100%;height:22px;fill:none;stroke:var(--xm-wire);stroke-width:1.2;vector-effect:non-scaling-stroke}
+/* The bulbs are transparent SVG art: a metal cap with two ridges, a rounded glass drop, two
+   glints and a soft halo. Nothing is painted behind them - no backdrop, no coloured panel - so
+   the strip shows only the bulbs, their light and the wire. Redrawn 1.4.6/r16. */
 .xm-bulb{
-  position:absolute;width:6px;height:9px;margin-left:-3px;border-radius:50% 50% 50% 50%/42% 42% 58% 58%;
-  background:var(--c);box-shadow:0 0 6px 1px var(--c);
+  position:absolute;width:9px;height:12.4px;margin-left:-4.5px;
   animation:xm-twinkle 1.5s ease-in-out 10 alternate;
 }
-.xm-bulb::before{content:'';position:absolute;top:-2px;left:1.5px;width:3px;height:3px;border-radius:1px;background:var(--xm-wire)}
+.xm-bulb svg{display:block;width:100%;height:100%;overflow:visible}
+.xm-bulb-cap{fill:var(--xm-wire)}
+.xm-bulb-capline{fill:none;stroke:var(--xm-wire);stroke-width:.7}
+.xm-bulb-glass{fill:var(--c);filter:drop-shadow(0 0 4px var(--c))}
+.xm-bulb-gleam{fill:#fff;opacity:.6}
+.xm-bulb-gleam2{fill:#fff;opacity:.4}
 .xm-b0{--c:#ff5a5f}
 .xm-b1{--c:#ffd24d}
 .xm-b2{--c:#4cd97b}
 .xm-b3{--c:#64c8ff}
-@keyframes xm-twinkle{from{opacity:1}to{opacity:.4;box-shadow:0 0 1px 0 transparent}}
+@keyframes xm-twinkle{from{opacity:1}to{opacity:.45}}
 .xm-lights.xm-still .xm-bulb{animation:none}
 
 /* ---------------------------------------------------------------- holly -- */
@@ -539,7 +546,7 @@
 .xm-wlights{position:absolute;left:0;right:0;top:calc(-1 * (var(--conn, 0px) + 8px));height:10px;pointer-events:none;z-index:0}
 [data-season="christmas"] .whdr:has(> .xm-wlights) > :not(.xm-wlights,.xm-wcorner){position:relative;z-index:1}
 .xm-wlights::before{content:'';position:absolute;left:0;right:0;top:1px;height:1px;background:var(--xm-wire)}
-.xm-wlights .xm-bulb{width:4px;height:6px;margin-left:-2px;animation-iteration-count:8}
+.xm-wlights .xm-bulb{width:6px;height:9px;margin-left:-3px;animation-iteration-count:8}
 .xm-wlights.xm-still .xm-bulb{animation:none}
 
 /* The star that rides the rest bar's progress. */
@@ -565,22 +572,17 @@
 :root[data-season="christmas"][data-xm-caps] .card:nth-child(2n)::before{transform:scaleX(-1)}
 :root[data-season="christmas"][data-xm-caps] .card.xm-advent::before{display:none}
 
-/* The Christmas colours: a soft festive vignette in the corners of the screen, berry red at the
-   top, pine green at the bottom, a little warm gold under the lights. Over the page but under the
-   bars and sheets, never taking a tap, faint enough that every text stays as readable as before. */
+/* A soft festive vignette, pine green at the bottom corners only. The old top pair painted a
+   berry-red / warm-gold band straight behind the header's fairy lights - a colour backdrop the
+   strip never asked for (1.4.6/r16). The lights now sit on the page's own ground: only the bulbs,
+   their halo and the wire show. Over the page but under the bars and sheets, never taking a tap. */
 :root[data-season="christmas"][data-xm-tint] body::after{
   content:'';position:fixed;inset:0;z-index:39;pointer-events:none;
   background:
-    radial-gradient(70% 34% at 0% 0%,rgba(200,29,37,.13),transparent 72%),
-    radial-gradient(70% 34% at 100% 0%,rgba(255,170,60,.09),transparent 72%),
     radial-gradient(80% 30% at 0% 100%,rgba(42,157,92,.12),transparent 72%),
     radial-gradient(80% 30% at 100% 100%,rgba(200,29,37,.10),transparent 72%);
 }
 :root[data-season="christmas"][data-theme="light"][data-xm-tint] body::after{opacity:.8}
-
-/* A warm glow under the header lights. */
-.xm-lights::after{content:'';position:absolute;left:6%;right:6%;top:-6px;height:30px;pointer-events:none;
-  background:radial-gradient(50% 100% at 50% 0%,rgba(255,196,96,.16),transparent 70%)}
 
 /* A sparkle where a set was ticked. */
 .xm-setspark{position:fixed;width:0;height:0;z-index:58;pointer-events:none}

@@ -527,11 +527,24 @@ const BULBS = (() => {
   return out
 })()
 const WIRE = 'M' + SAG.map(([x, y], i) => (i ? `Q${(SAG[i - 1][0] + x) / 2} 17 ${x} ${y}` : `${x} ${y}`)).join('')
+
+/* One bulb, drawn as a transparent SVG: a metal cap clipped to the wire, a rounded glass drop,
+   two glints and a soft halo. Nothing else is painted - no backdrop, no coloured panel - so the
+   strip shows only the bulbs, their light and the wire behind them. Redrawn 1.4.6/r16. */
+const Bulb = () => (
+  <svg viewBox="0 0 16 22" aria-hidden="true" focusable="false">
+    <path className="xm-bulb-cap" d="M6 .8h4v4.6H6z" />
+    <path className="xm-bulb-capline" d="M6 2.2h4M6 3.6h4" />
+    <path className="xm-bulb-glass" d="M8 4.6c-3.2 0-5.2 2.6-5.2 5.8 0 2.9 1.7 4.9 3.6 6 .6.3 1 .9 1 1.7v.5h3.2v-.5c0-.8.4-1.4 1-1.7 1.9-1.1 3.6-3.1 3.6-6 0-3.2-2-5.8-5.2-5.8Z" />
+    <ellipse className="xm-bulb-gleam" cx="6.2" cy="9.4" rx="1.3" ry="2" />
+    <circle className="xm-bulb-gleam2" cx="10" cy="12.8" r=".6" />
+  </svg>
+)
 function Lights() {
   const still = reducedMotion()
   return <div className={'xm-lights' + (still ? ' xm-still' : '')} aria-hidden="true">
     <svg className="xm-wire" viewBox="0 0 300 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={WIRE} /></svg>
-    {BULBS.map(([x, y], i) => <span key={i} className={'xm-bulb xm-b' + (i % 4)} style={{ left: x + '%', top: y + 'px', animationDelay: (i % 3) * 0.45 + (i % 2) * 0.2 + 's' }} />)}
+    {BULBS.map(([x, y], i) => <span key={i} className={'xm-bulb xm-b' + (i % 4)} style={{ left: x + '%', top: y + 'px', animationDelay: (i % 3) * 0.45 + (i % 2) * 0.2 + 's' }}><Bulb /></span>)}
   </div>
 }
 
@@ -557,7 +570,7 @@ function RestFlakes() {
 function WorkoutLights() {
   const still = reducedMotion()
   return <span className={'xm-wlights' + (still ? ' xm-still' : '')} aria-hidden="true">
-    {Array.from({ length: 11 }, (_, i) => <span key={i} className={'xm-bulb xm-b' + (i % 4)} style={{ left: 4 + i * 9.2 + '%', top: (i % 2 ? 4 : 2) + 'px', animationDelay: (i % 3) * 0.5 + 's' }} />)}
+    {Array.from({ length: 11 }, (_, i) => <span key={i} className={'xm-bulb xm-b' + (i % 4)} style={{ left: 4 + i * 9.2 + '%', top: (i % 2 ? 4 : 2) + 'px', animationDelay: (i % 3) * 0.5 + 's' }}><Bulb /></span>)}
   </span>
 }
 
