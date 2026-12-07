@@ -25,6 +25,7 @@
  */
 
 import { webview } from '@kit.ArkWeb';
+import { UIContext } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import common from '@ohos.app.ability.common';
 import { HarmonyBridge } from '../common/HarmonyBridge';
@@ -47,6 +48,7 @@ import { BleScalePlugin } from '../plugins/scale/BleScalePlugin';
 @Component
 struct Index {
   private controller: webview.WebviewController = new webview.WebviewController();
+  private uiContext: UIContext = this.getUIContext();
   private bridge: HarmonyBridge = new HarmonyBridge();
   private appPlugin: AppPlugin = new AppPlugin();
   private gymReminder: GymReminderPlugin = new GymReminderPlugin();
@@ -153,6 +155,23 @@ struct Index {
         .layoutWeight(1)
         .onInterceptRequest((event: OnInterceptRequestEvent): WebResourceResponse | null => {
           return this.intercept(event);
+        })
+        // Christmas 'shake for a snow globe' reads devicemotion from the page. ArkWeb reports
+        // ProtectedResourceType.TYPE_SENSOR here; ask the user, then grant only that resource.
+        .onPermissionRequest((event: OnPermissionRequestEvent) => {
+          if (!event) return;
+          const resources: string[] = event.request.getAccessibleResource();
+          // Only the motion sensor is relevant here; deny camera/microphone/other requests.
+          let hasSensor: boolean = false;
+          for (const r of resources) { if (r === 'TYPE_SENSOR') { hasSensor = true; } }
+          if (!hasSensor) { event.request.deny(); return; }
+          this.uiContext.showAlertDialog({
+            title: '摇一摇，雪花水晶球',
+            message: '允许页面使用运动传感器，摇一摇手机就能让水晶球里的雪花飘起来，好吗？',
+            primaryButton: { value: '拒绝', action: () => { event.request.deny(); } },
+            secondaryButton: { value: '允许', action: () => { event.request.grant(resources); } },
+            cancel: () => { event.request.deny(); }
+          });
         })
         .onPageEnd(() => {
           console.info('[Index] page loaded');

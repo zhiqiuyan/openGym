@@ -13,6 +13,7 @@ Release 附件名带版本号，另附 `.sha256` 与 `SHA256SUMS`。`/releases/l
 ## 1.4.6 (2026-12-07)
 
 - 版本号与上游 v1.4.6 对齐；`versionCode` 10007 → 10008、`buildVersion` 8 → 9（鸿蒙自有序列，严格递增）
+- r15：修复首次启动英文文案——传感器授权弹窗改为中文，25 个语言包补齐 v1.4.6 更新说明译文；`versionCode` 10008 → 10009、`buildVersion` 9 → 10（versionName 仍为 1.4.6）
 - 同步上游 v1.4.6 四项功能：圣诞日历、摇一摇雪花、全局自定义热身梯度、首页卡片拖拽排序
 - 摇一摇按官网《使用运动和方向传感器监测设备状态》接入：Web 侧标准 `DeviceMotionEvent`，原生侧 `ohos.permission.ACCELEROMETER` + `onPermissionRequest` 用户授权，只授予传感器，摄像头/麦克风一律拒绝
 - 修复状态栏渐变模糊：上游 1.4.6 带入的固定磨砂层（`body::before`，z-index 30）盖住 HDS 渐变层（`.top-blur`，z-index 8），把 0 → 64vp 的过渡压成一道硬边；鸿蒙构建现在只由渐变层接管顶部区域，另加静态契约测试锁定该层级关系

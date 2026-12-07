@@ -1,5 +1,14 @@
 // Hungarian UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Update": "Frissítés",
+  "New in {0}": "Újdonságok: {0}",
+  "openGym {0} is out": "Megjelent az openGym {0}",
+  // --- What’s new 1.4.6 (upstream v1.4.6) ---
+  "Shake your phone in December and the snow goes wild, like a snow globe.": "Rázd meg decemberben a telefonod, és megvadul a hó, mint egy hógömbben.",
+  "Workouts open on the dumbbells you own. No more 30 kg when your rack stops at 28.": "Az edzés azokkal a kézisúlyzókkal indul, amik tényleg megvannak. Nincs több 30 kg, ha az állványod 28-nál véget ér.",
+  "Log a past workout by typing it out, the way it sits in your notes.": "Rögzíts egy korábbi edzést úgy, hogy begépeled, ahogy a jegyzeteidben áll.",
+  "Your own warm-up ramp: set it once in Settings, every warm-up follows it.": "Saját bemelegítő lépcső: egyszer állítsd be a Beállításokban, és minden bemelegítés ezt követi.",
+  "Your watch asks a quick check-in before you start and hands you a medal at the end.": "Az órád indulás előtt gyorsan rákérdez, hogy vagy, a végén pedig érmet ad.",
   // HarmonyOS edition — About & updates / partly translated steps (see views/Settings.jsx).
   "HarmonyOS edition": "HarmonyOS edition",
   "This HarmonyOS edition has its own version line and update channel, separate from the Android APK.": "This HarmonyOS edition has its own version line and update channel, separate from the Android APK.",

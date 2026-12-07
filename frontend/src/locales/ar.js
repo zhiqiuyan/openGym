@@ -1,5 +1,14 @@
 // Arabic UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Update": "تحديث",
+  "New in {0}": "الجديد في {0}",
+  "openGym {0} is out": "صدر openGym {0}",
+  // --- What’s new 1.4.6 (upstream v1.4.6) ---
+  "Shake your phone in December and the snow goes wild, like a snow globe.": "هزّ هاتفك في ديسمبر وسيجنّ الثلج، تمامًا مثل كرة الثلج.",
+  "Workouts open on the dumbbells you own. No more 30 kg when your rack stops at 28.": "تبدأ التمارين بالدمبلز التي تملكها فعلًا. لا مزيد من 30 كغ عندما يتوقف حاملك عند 28.",
+  "Log a past workout by typing it out, the way it sits in your notes.": "سجّل تمرينًا سابقًا بكتابته كما هو في ملاحظاتك.",
+  "Your own warm-up ramp: set it once in Settings, every warm-up follows it.": "منحدر الإحماء الخاص بك: اضبطه مرة واحدة في الإعدادات وسيتبعه كل إحماء.",
+  "Your watch asks a quick check-in before you start and hands you a medal at the end.": "تسألك ساعتك سؤالًا سريعًا عن حالك قبل البدء وتمنحك ميدالية في النهاية.",
   // HarmonyOS edition — About & updates / partly translated steps (see views/Settings.jsx).
   "HarmonyOS edition": "HarmonyOS edition",
   "This HarmonyOS edition has its own version line and update channel, separate from the Android APK.": "This HarmonyOS edition has its own version line and update channel, separate from the Android APK.",

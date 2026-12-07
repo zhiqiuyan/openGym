@@ -1,4 +1,13 @@
 export default {
+  "Update": "更新",
+  "New in {0}": "{0} 新功能",
+  "openGym {0} is out": "openGym {0} 已推出",
+  // --- What’s new 1.4.6 (upstream v1.4.6) ---
+  "Shake your phone in December and the snow goes wild, like a snow globe.": "十二月搖一搖手機，雪花就會像雪花球裡一樣狂舞。",
+  "Workouts open on the dumbbells you own. No more 30 kg when your rack stops at 28.": "訓練會用你真正擁有的啞鈴開始。啞鈴架只到 28 公斤，就不會再出現 30 公斤。",
+  "Log a past workout by typing it out, the way it sits in your notes.": "照著筆記裡的樣子直接輸入，記錄過去的訓練。",
+  "Your own warm-up ramp: set it once in Settings, every warm-up follows it.": "你自己的熱身階梯：在設定裡定一次，之後每次熱身都照著來。",
+  "Your watch asks a quick check-in before you start and hands you a medal at the end.": "手錶會在開始前快速問問你的狀態，結束時還會頒給你一面獎牌。",
   // HarmonyOS edition — About & updates / partly translated steps (see views/Settings.jsx).
   "HarmonyOS edition": "鴻蒙版",
   "This HarmonyOS edition has its own version line and update channel, separate from the Android APK.": "鴻蒙版為獨立發行版本，有單獨的版本號與更新通道，與 Android APK 互不影響。",

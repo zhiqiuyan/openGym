@@ -1,5 +1,14 @@
 // Vietnamese UI strings. Generated for openGym.
 export default {
+  "Update": "Cập nhật",
+  "New in {0}": "Có gì mới trong {0}",
+  "openGym {0} is out": "openGym {0} đã ra mắt",
+  // --- What’s new 1.4.6 (upstream v1.4.6) ---
+  "Shake your phone in December and the snow goes wild, like a snow globe.": "Lắc điện thoại vào tháng Mười Hai và tuyết sẽ quay cuồng như trong quả cầu tuyết.",
+  "Workouts open on the dumbbells you own. No more 30 kg when your rack stops at 28.": "Buổi tập mở bằng đúng những quả tạ đơn bạn có. Không còn 30 kg khi giá tạ của bạn chỉ tới 28.",
+  "Log a past workout by typing it out, the way it sits in your notes.": "Ghi lại một buổi tập cũ bằng cách gõ đúng như trong ghi chú của bạn.",
+  "Your own warm-up ramp: set it once in Settings, every warm-up follows it.": "Thang khởi động của riêng bạn: đặt một lần trong Cài đặt, mọi phần khởi động đều theo nó.",
+  "Your watch asks a quick check-in before you start and hands you a medal at the end.": "Đồng hồ hỏi nhanh tình trạng của bạn trước khi bắt đầu và trao huy chương khi kết thúc.",
   // --- Settings first screen in groups (#1105) ---
   "Watches": "Đồng hồ",
   "Set once": "Đặt một lần",

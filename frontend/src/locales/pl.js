@@ -1,5 +1,14 @@
 // Polish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Update": "Aktualizuj",
+  "New in {0}": "Nowości w {0}",
+  "openGym {0} is out": "Wyszedł openGym {0}",
+  // --- What’s new 1.4.6 (upstream v1.4.6) ---
+  "Shake your phone in December and the snow goes wild, like a snow globe.": "Potrząśnij telefonem w grudniu, a śnieg oszaleje jak w śnieżnej kuli.",
+  "Workouts open on the dumbbells you own. No more 30 kg when your rack stops at 28.": "Treningi startują na hantlach, które naprawdę masz. Koniec z 30 kg, gdy twój stojak kończy się na 28.",
+  "Log a past workout by typing it out, the way it sits in your notes.": "Zapisz dawny trening, wpisując go tak, jak masz go w notatkach.",
+  "Your own warm-up ramp: set it once in Settings, every warm-up follows it.": "Twoja własna rampa rozgrzewki: ustaw ją raz w Ustawieniach, a każda rozgrzewka będzie jej się trzymać.",
+  "Your watch asks a quick check-in before you start and hands you a medal at the end.": "Zegarek zrobi szybki check-in przed startem i na koniec wręczy ci medal.",
   // HarmonyOS edition — About & updates / partly translated steps (see views/Settings.jsx).
   "HarmonyOS edition": "HarmonyOS edition",
   "This HarmonyOS edition has its own version line and update channel, separate from the Android APK.": "This HarmonyOS edition has its own version line and update channel, separate from the Android APK.",

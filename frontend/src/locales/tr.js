@@ -1,5 +1,14 @@
 // Turkish UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Update": "Güncelle",
+  "New in {0}": "{0} sürümünde yeni",
+  "openGym {0} is out": "openGym {0} çıktı",
+  // --- What’s new 1.4.6 (upstream v1.4.6) ---
+  "Shake your phone in December and the snow goes wild, like a snow globe.": "Aralıkta telefonunu salla, kar tıpkı bir kar küresindeki gibi çılgına dönsün.",
+  "Workouts open on the dumbbells you own. No more 30 kg when your rack stops at 28.": "Antrenmanlar gerçekten sahip olduğun dambıllarla açılır. Rafın 28’de bitiyorsa artık 30 kg yok.",
+  "Log a past workout by typing it out, the way it sits in your notes.": "Geçmiş bir antrenmanı notlarındaki gibi yazarak kaydet.",
+  "Your own warm-up ramp: set it once in Settings, every warm-up follows it.": "Kendi ısınma rampan: Ayarlar’da bir kez belirle, her ısınma ona uysun.",
+  "Your watch asks a quick check-in before you start and hands you a medal at the end.": "Saatin başlamadan önce kısa bir durum sorar ve sonunda sana bir madalya verir.",
   // HarmonyOS edition — About & updates / partly translated steps (see views/Settings.jsx).
   "HarmonyOS edition": "HarmonyOS edition",
   "This HarmonyOS edition has its own version line and update channel, separate from the Android APK.": "This HarmonyOS edition has its own version line and update channel, separate from the Android APK.",

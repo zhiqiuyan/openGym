@@ -1,5 +1,14 @@
 // Persian UI strings. Keys are the English source strings.
 export default {
+  "Update": "به‌روزرسانی",
+  "New in {0}": "تازه‌های {0}",
+  "openGym {0} is out": "openGym {0} منتشر شد",
+  // --- What’s new 1.4.6 (upstream v1.4.6) ---
+  "Shake your phone in December and the snow goes wild, like a snow globe.": "در دسامبر گوشی‌ات را تکان بده تا برف دیوانه‌وار بچرخد، درست مثل گوی برفی.",
+  "Workouts open on the dumbbells you own. No more 30 kg when your rack stops at 28.": "تمرین‌ها با دمبل‌هایی شروع می‌شوند که واقعاً داری. دیگر خبری از ۳۰ کیلو نیست وقتی جای دمبلت تا ۲۸ است.",
+  "Log a past workout by typing it out, the way it sits in your notes.": "یک تمرین گذشته را همان‌طور که در یادداشت‌هایت هست تایپ کن و ثبت کن.",
+  "Your own warm-up ramp: set it once in Settings, every warm-up follows it.": "رمپ گرم‌کردن خودت: یک بار در تنظیمات تعیینش کن، هر گرم‌کردنی از آن پیروی می‌کند.",
+  "Your watch asks a quick check-in before you start and hands you a medal at the end.": "ساعتت قبل از شروع یک بررسی کوتاه می‌پرسد و در پایان به تو مدال می‌دهد.",
   // --- Settings first screen in groups (#1105) ---
   "Watches": "ساعت‌ها",
   "Set once": "یک‌بار تنظیم",
