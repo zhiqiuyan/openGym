@@ -566,12 +566,27 @@ function RestFlakes() {
   </>
 }
 
-/* Lights along the very top of the workout screen, in the strip above its header: small, and they
-   twinkle a while and then just stay lit, calm enough to train with. */
+/* Lights along the very top of the workout screen, in the strip above its header: the same string
+   as everywhere else - a wire sagging between three hooks, bulbs hung off the curve - just drawn
+   smaller to fit the narrow strip. They twinkle a while, then stay lit, calm enough to train with. */
+const WSAG = [[0, 2], [100, 3], [200, 2], [300, 3]]
+const WBULBS = (() => {
+  const out = []
+  for (let k = 0; k < 3; k++) {
+    const [x0, y0] = WSAG[k], [x1, y1] = WSAG[k + 1], cx = (x0 + x1) / 2, cy = 8
+    for (const tt of [0.2, 0.5, 0.8]) {
+      const u = 1 - tt
+      out.push([(u * u * x0 + 2 * u * tt * cx + tt * tt * x1) / 3, u * u * y0 + 2 * u * tt * cy + tt * tt * y1])
+    }
+  }
+  return out
+})()
+const WWIRE = 'M' + WSAG.map(([x, y], i) => (i ? `Q${(WSAG[i - 1][0] + x) / 2} 8 ${x} ${y}` : `${x} ${y}`)).join('')
 function WorkoutLights() {
   const still = reducedMotion()
   return <span className={'xm-wlights' + (still ? ' xm-still' : '')} aria-hidden="true">
-    {Array.from({ length: 11 }, (_, i) => <span key={i} className={'xm-bulb xm-b' + (i % 4)} style={{ left: 4 + i * 9.2 + '%', top: (i % 2 ? 4 : 2) + 'px', animationDelay: (i % 3) * 0.5 + 's' }}><Bulb /></span>)}
+    <svg className="xm-wire" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d={WWIRE} /></svg>
+    {WBULBS.map(([x, y], i) => <span key={i} className={'xm-bulb xm-b' + (i % 4)} style={{ left: x + '%', top: y + 'px', animationDelay: (i % 3) * 0.5 + 's' }}><Bulb /></span>)}
   </span>
 }
 

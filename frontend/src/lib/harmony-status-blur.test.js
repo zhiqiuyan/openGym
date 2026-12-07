@@ -65,4 +65,15 @@ describe('the status bar blur on HarmonyOS', () => {
     expect(jsx).toMatch(/<span key=\{i\} className="xm-flake"[\s\S]*?<Flake \/>/)
     expect(jsx).not.toMatch(/i % 3 === 0 \? <Flake/)
   })
+
+  it('hangs the workout bulbs off a sagging wire, not a straight CSS border (1.4.6/r18)', () => {
+    const css = read('../seasonal/christmas.css')
+    const jsx = read('../seasonal/christmas.jsx')
+    // the old 1px straight line is gone
+    expect(css).not.toMatch(/\.xm-wlights::before/)
+    // an inline quadratic wire, matching the other headers' curve
+    expect(jsx).toMatch(/const WWIRE = 'M' \+ WSAG\.map\([\s\S]*?Q\$\{[^}]+\} 8 /)
+    expect(jsx).toMatch(/<span className=\{'xm-wlights'[\s\S]*?<svg className="xm-wire" viewBox="0 0 300 10"/)
+    expect(jsx).toMatch(/WBULBS\.map\(\(\[x, y\], i\) =>[\s\S]*?top: y \+ 'px'/)
+  })
 })

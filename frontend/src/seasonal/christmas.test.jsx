@@ -292,6 +292,22 @@ describe('the spots', () => {
       expect(child.getAttribute('fill')).toBeNull()
     }
   })
+
+  it('the workout strip uses the same sagging wire, not a straight border', async () => {
+    const { Deco } = await load()
+    render(<Deco spot="workout-hdr" />)
+    const strip = host.querySelector('.xm-wlights')
+    expect(strip).not.toBeNull()
+    // the same inline wire as the other headers, a quadratic (sagging) path
+    const wire = strip.querySelector(':scope > svg.xm-wire')
+    expect(wire).not.toBeNull()
+    expect(wire.querySelector('path').getAttribute('d')).toMatch(/Q\d+ 8 \d+ \d+/)
+    // bulbs hang off the curve: their tops vary, not a flat 2px/4px alternation
+    const tops = [...strip.querySelectorAll('.xm-bulb')].map(b => b.style.top)
+    expect(tops.length).toBe(9)
+    expect(new Set(tops).size).toBeGreaterThan(2)
+    expect(strip.querySelector('.xm-bulb svg .xm-bulb-glass')).not.toBeNull()
+  })
 })
 
 describe('the advent card on Home', () => {
