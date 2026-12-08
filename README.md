@@ -31,7 +31,7 @@
 | 仓库性质 | 公开 fork；与上游作者及 Gym visual 无隶属或背书关系 |
 | 默认分支 | `harmony`（发版分支 = 上游主线 + 鸿蒙版补丁集） |
 | `main` | 上游 `main` 的**纯镜像**，逐提交快进，内容与上游一致 |
-| 当前鸿蒙版 | `1.2.0`（2026-11-16），独立的产品线与版本序列，自 `1.0.0` 起 |
+| 当前鸿蒙版 | `1.4.6`（2026-12-07，r18），`versionCode 10012` / `buildVersion 13`；`1.0.0`–`1.3.0` 为独立版本线，自 `1.4.5` 起与上游对齐 |
 | 许可证 | GNU AGPL v3.0；动作媒体另有单独授权限制（见[版权与许可](#版权与许可)） |
 
 ## 下载与安装
@@ -43,14 +43,16 @@
 | Android | 上游 [Release 中的签名 APK](https://github.com/DuarteSantos8/openGym/releases/latest) | 上游 |
 | Web / 自托管 | 上游的 Docker Compose 部署 | 上游 |
 
-**当前版本 `1.2.0`（2026-11-16）**
+**当前版本 `1.4.6`（2026-12-07，r18）**
 
-- `versionName 1.2.0` · `versionCode 10005` · `buildVersion 6`
-- 文件 `openGym-Harmony-1.2.0-20261116-unsigned.hap`，234,181,065 字节（含内置动作媒体）
-- SHA256 `b3bd1af0be2a08a1fe000db6f1e4132a6c6937d9c2f988e577f3775b341b0675`
-- 同批附件：`.sha256` 单文件校验、`SHA256SUMS` 汇总校验、`release-notes-1.2.0.md` 发布说明
-- 本版为独立 Release `harmony-v1.2.0`；`harmony-v1.1.1` 及更早的附件保持不变，不再覆盖。
-  `ets/modules.abc` 含原生 `BleScalePlugin` 与新版 `HealthConnectPlugin`，`versionCode` 严格递增，可直接覆盖安装。
+- `versionName 1.4.6` · `versionCode 10012` · `buildVersion 13`
+- 文件 `openGym-Harmony-1.4.6-20261207-r18-unsigned.hap`，246,466,845 字节（含内置动作媒体）
+- SHA256 `e548199d8e281d9ca125bbbaf501ef1aa9a0e2db77c02c767606cf71975ef313`
+- 同批附件：`.sha256` 单文件校验、`SHA256SUMS` 汇总校验、`release-notes-1.4.6.md` 发布说明
+- 本版为独立 Release [`harmony-v1.4.6`](https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.6)；
+  `harmony-v1.4.5` 及更早的附件保持不变，不再覆盖。同步上游 v1.4.6 四项功能
+  （圣诞日历 / 摇一摇雪花 / 全局自定义热身梯度 / 首页卡片拖拽排序），并逐项修正鸿蒙侧的
+  首次启动文案、圣诞主题与状态栏渐变模糊。`versionCode` 严格递增，可直接覆盖安装。
 
 下载后建议先校验完整性：
 
@@ -59,7 +61,7 @@ sha256sum -c SHA256SUMS
 ```
 
 ```powershell
-(Get-FileHash .\openGym-Harmony-1.2.0-20261116-unsigned.hap -Algorithm SHA256).Hash
+(Get-FileHash .\openGym-Harmony-1.4.6-20261207-r18-unsigned.hap -Algorithm SHA256).Hash
 ```
 
 安装包文件名以 `-unsigned` 结尾，部署到真机前需按 HarmonyOS 平台要求完成签名（本仓库不提供签名证书）。
@@ -105,7 +107,7 @@ SDK 路径模板见 `opengym-harmony/local.properties.example`；命令行 hvigo
 - 独立版本序列（semver），与上游 `1.4.x` 不共享版本号，但共享迭代节奏：每次上游同步或自有修复 → `patch`；成片新功能 → `minor`；不兼容改动 → `major`。
 - 版本唯一来源是鸿蒙原生工程的 `AppScope/app.json5`（`versionName` / `versionCode` / `buildVersion`）；前端构建读取它注入 `__APP_VERSION__`，保证界面版本与安装包版本一致。
 - 每个版本号对应**唯一不可变的 HAP + 独立 Release**（`harmony-vX.Y.Z`），不覆盖已发布附件；`versionCode` 每版固定 +1。
-- 版本变更记录在鸿蒙工程的 `CHANGELOG.md`。**注意**：`opengym-harmony/` 原生工程（ArkTS 壳、应用清单、打包脚本、CHANGELOG）目前**不在本仓库内**，本仓库只托管前端源码；HAP 仅以 Release 附件形式提供。
+- 版本变更记录在鸿蒙工程的 `CHANGELOG.md`。`opengym-harmony/` 原生工程（ArkTS 壳、应用清单、打包脚本、CHANGELOG）**已在本仓库 `harmony` 分支内**，与前端源码同仓；工程细节见 [`opengym-harmony/README.md`](opengym-harmony/README.md)。HAP 仍以 Release 附件形式提供，rawfile 生成物不入库。
 
 ## 与上游保持同步
 

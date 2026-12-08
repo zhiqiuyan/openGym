@@ -8,6 +8,63 @@ NOTICE、源码链接与 AGPL 归属保持不变。
 当前交付：**1.4.6 / versionCode 10012 / r18**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
 r18 未签名 HAP 已构建并校验，已发布到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.6>（HAP + `.sha256` + `SHA256SUMS`）；源码已推送至 `harmony` 分支，Release tag `harmony-v1.4.6` 指向提交 `17cf58bf`。
 
+## 鸿蒙版是什么
+
+智练场是开源健身与自重训练记录工具 openGym 的 HarmonyOS 版本线。上游
+[DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym) 提供 iPhone / Apple Watch、
+Android、Web 与 Docker 自托管；本 fork 另维护一条独立的鸿蒙分支，以 HAP 安装包发布，
+与上游作者及 Gym visual 无隶属或背书关系。
+
+**这份 README 讲的是鸿蒙原生工程**（`opengym-harmony/` 目录）：ArkTS 插件、ArkWeb 容器、
+Capacitor 兼容层与打包脚本。仓库根目录的 `README.md` 讲的是整个 fork 与上游功能；
+软件本身的完整功能列表见[上游 README](https://github.com/DuarteSantos8/openGym#features)。
+
+### 应用能力一览
+
+以下能力来自上游前端，鸿蒙版保留同一套实现：5,632 个动作与动画演示、按周或轮转的训练计划、
+组间计时与 PR 检测、渐进超负荷规则、1RM 与肌群训练量地图、体重曲线与进度照片、
+从 FitNotes / Strong / Hevy 导入、JSON 与 CSV 导出、可开关的功能模块与可选 AI 教练。
+服务器可以自托管，也可以只把数据留在手机里独立使用。
+
+鸿蒙侧另外做了这些适配：简体动作名称与指导全量翻译、繁体包补齐为全量、
+AI 教练新增 DeepSeek 提供商与自定义模型、华为运动健康本机直连（Health Service Kit）、
+蓝牙体重秤直读、个人信息页（BMI / BMR）、独立的版本序列与更新通道，以及首页左上角
+品牌名「智练场」。圣诞季另有日历、摇一摇雪花与主题彩灯。
+
+### 与姊妹应用的关系
+
+设置 → 集成 → 姊妹应用中可关联 **openNutrition**：用对方生成的配对码或令牌做只读关联，
+读取热量、蛋白质、蛋白餐与断食窗口，展示在表现报告、月度故事与首页；openGym 只读取，
+从不写回对方，令牌只存在本机安全存储、不进备份与同步。未关联时该入口不显示数据。
+**openRunning** 目前没有独立应用，跑步数据暂经 Apple Health / Health Connect 进入
+（鸿蒙侧对应的是华为运动健康本机读写）。契约见上游
+[docs/dev/SISTER_APPS.md](https://github.com/DuarteSantos8/openGym/blob/main/docs/dev/SISTER_APPS.md)。
+
+### 下载与安装
+
+| 平台 | 获取方式 |
+| --- | --- |
+| **HarmonyOS** | 本仓库 [最新 Release](https://github.com/zhiqiuyan/openGym/releases/latest) 的 HAP，需自行签名 |
+| iPhone / iPad / Apple Watch | 上游 [App Store](https://apps.apple.com/app/id6822275400) |
+| Android | 上游 [Release 中的签名 APK](https://github.com/DuarteSantos8/openGym/releases/latest) |
+| Web / 自托管 | 上游的 Docker Compose 部署 |
+
+当前 `harmony-v1.4.6` 附件为 `openGym-Harmony-1.4.6-20261207-r18-unsigned.hap`
+（246,466,845 字节）、`.sha256` 单文件校验与 `SHA256SUMS` 汇总校验。下载后先校验：
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+```powershell
+(Get-FileHash .\openGym-Harmony-1.4.6-20261207-r18-unsigned.hap -Algorithm SHA256).Hash
+```
+
+**安装包以 `-unsigned` 结尾，未签名，不能直接安装**；签名与装机步骤见[十一、签名与上架](#十一签名与上架)。
+每个版本一个独立 Release，`versionCode` 严格递增，可直接覆盖旧版；应用内「检查更新」
+指向本仓库的 `/releases/latest`，与上游 Android APK 的自更新渠道相互独立。历史版本附件保留，
+不覆盖。
+
 ---
 
 ## 一、架构选择
@@ -333,3 +390,18 @@ v1.4.6 的四项功能（圣诞日历 / 摇一摇雪花 / 全局自定义热身�
 
 完整改动历史见 `CHANGELOG.md`；官方复用出处见 `../交付文档/官方复用清单.md`；
 版本基线与拍板项见 `../交付文档/复用与合规基线.md`。
+
+---
+
+## 十四、版权与反馈
+
+原项目 openGym — Copyright (C) 2026 Duarte Santos，代码以 **GNU AGPL v3.0** 授权。
+本 fork 的修改作为同一 AGPL 作品提供，不对上游代码、openGym 名称与商标或动作媒体主张版权；
+本 fork 与 Duarte Santos、Gym visual 无隶属或背书关系，也不设捐赠入口。
+
+**动作媒体不受 AGPL 覆盖**：静帧与动画 © Aliaksandr Makatserchyk / [Gym visual](https://gymvisual.com/)，
+仅授权在 openGym 内使用。HAP 内包含这些媒体，随包分发允许，但不得从中提取后另作他用、
+热链或喂给 AI 系统。第三方声明见仓库根 `NOTICE.md`，署名范围见 `COPYRIGHT.md`。
+
+反馈分流：鸿蒙版安装包、中文数据与 AI 教练相关问题 → [本仓库 Issues](https://github.com/zhiqiuyan/openGym/issues)；
+上游功能缺陷、自托管、iOS / Android 应用相关问题 → [上游 Issues](https://github.com/DuarteSantos8/openGym/issues)。
