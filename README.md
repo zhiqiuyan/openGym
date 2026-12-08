@@ -31,7 +31,6 @@
 | 仓库性质 | 公开 fork；与上游作者及 Gym visual 无隶属或背书关系 |
 | 默认分支 | `harmony`（发版分支 = 上游主线 + 鸿蒙版补丁集） |
 | `main` | 上游 `main` 的**纯镜像**，逐提交快进，内容与上游一致 |
-| 当前鸿蒙版 | `1.4.6`（2026-12-07，r18），`versionCode 10012` / `buildVersion 13`；`1.0.0`–`1.3.0` 为独立版本线，自 `1.4.5` 起与上游对齐 |
 | 许可证 | GNU AGPL v3.0；动作媒体另有单独授权限制（见[版权与许可](#版权与许可)） |
 
 ## 下载与安装
@@ -43,30 +42,6 @@
 | Android | 上游 [Release 中的签名 APK](https://github.com/DuarteSantos8/openGym/releases/latest) | 上游 |
 | Web / 自托管 | 上游的 Docker Compose 部署 | 上游 |
 
-**当前版本 `1.4.6`（2026-12-07，r18）**
-
-- `versionName 1.4.6` · `versionCode 10012` · `buildVersion 13`
-- 文件 `openGym-Harmony-1.4.6-20261207-r18-unsigned.hap`，246,466,845 字节（含内置动作媒体）
-- SHA256 `e548199d8e281d9ca125bbbaf501ef1aa9a0e2db77c02c767606cf71975ef313`
-- 同批附件：`.sha256` 单文件校验、`SHA256SUMS` 汇总校验、`release-notes-1.4.6.md` 发布说明
-- 本版为独立 Release [`harmony-v1.4.6`](https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.6)；
-  `harmony-v1.4.5` 及更早的附件保持不变，不再覆盖。同步上游 v1.4.6 四项功能
-  （圣诞日历 / 摇一摇雪花 / 全局自定义热身梯度 / 首页卡片拖拽排序），并逐项修正鸿蒙侧的
-  首次启动文案、圣诞主题与状态栏渐变模糊。`versionCode` 严格递增，可直接覆盖安装。
-
-下载后建议先校验完整性：
-
-```bash
-sha256sum -c SHA256SUMS
-```
-
-```powershell
-(Get-FileHash .\openGym-Harmony-1.4.6-20261207-r18-unsigned.hap -Algorithm SHA256).Hash
-```
-
-安装包文件名以 `-unsigned` 结尾，部署到真机前需按 HarmonyOS 平台要求完成签名（本仓库不提供签名证书）。
-每版 `versionCode` 严格递增，可直接覆盖安装旧版；应用内「关于与更新 → 检查更新」指向本仓库的
-`/releases/latest`，与 Android APK 的自更新渠道相互独立。
 
 ## 鸿蒙版相对上游的改动
 
@@ -77,9 +52,8 @@ sha256sum -c SHA256SUMS
 - **界面适配**：适配上游新增的系统栏模块与 1.4.5 设计令牌。
 - **语言包一致性**：当前 19 个界面语言包键集合一致（各 3,680 键）。
 - **个人信息管理**：新增「个人信息」设置页（鸿蒙 7.0 风格），可录入身高、体重、出生年份，自动计算 BMI（中国成人标准 18.5 / 24 / 28）与基础代谢率（BMR），并支持一键记录称重。
-- **基本信息与派生指标统一**：「个人信息 → 基本信息」改用与「派生指标」相同的标准行（29px 带色小图标、11/14px 内边距、46px 行高、正文标题、右对齐值与同一分隔线起点），数值为纯文本、整行点击弹窗输入，两块尺寸与文字边距不再漂移。
 - **独立更新检查**：应用内「检查更新」查询本仓库 `/releases/latest` 并正确解析 `harmony-vX.Y.Z` 标签，与上游 Android APK 的自更新渠道相互独立。
-- **主页标题**：主页面左上角标题由 `openGym` 改为「开放健身房」。
+- **主页标题**：主页面左上角标题由 `openGym` 改为「智练场」，意为为个人服务的开放智慧训练场。
 
 ## 鸿蒙原生工程
 
@@ -104,17 +78,10 @@ SDK 路径模板见 `opengym-harmony/local.properties.example`；命令行 hvigo
 
 ## 版本与发版
 
-- 独立版本序列（semver），与上游 `1.4.x` 不共享版本号，但共享迭代节奏：每次上游同步或自有修复 → `patch`；成片新功能 → `minor`；不兼容改动 → `major`。
+- 独立版本序列（semver），与上游共享版本号，共享迭代节奏
 - 版本唯一来源是鸿蒙原生工程的 `AppScope/app.json5`（`versionName` / `versionCode` / `buildVersion`）；前端构建读取它注入 `__APP_VERSION__`，保证界面版本与安装包版本一致。
 - 每个版本号对应**唯一不可变的 HAP + 独立 Release**（`harmony-vX.Y.Z`），不覆盖已发布附件；`versionCode` 每版固定 +1。
 - 版本变更记录在鸿蒙工程的 `CHANGELOG.md`。`opengym-harmony/` 原生工程（ArkTS 壳、应用清单、打包脚本、CHANGELOG）**已在本仓库 `harmony` 分支内**，与前端源码同仓；工程细节见 [`opengym-harmony/README.md`](opengym-harmony/README.md)。HAP 仍以 Release 附件形式提供，rawfile 生成物不入库。
-
-## 与上游保持同步
-
-- `main` 是上游 `main` 的纯镜像；`harmony` 以 **merge commit** 合入上游（不能 squash、不能 rebase），只有保留上游提交作为祖先，GitHub 才会显示「0 commits behind」。
-- 2026-11-06 完成首次全量同步：一次性合入上游 305 个提交至 `8fb98b16`（v1.4.4 线），并按补丁集清单逐项重贴鸿蒙版增量。当前 `main` 与上游一致，`harmony` 相对上游为 **0 behind**。
-- 每日自动同步工作流的全文保存在 [`docs/sync-upstream.yml.example`](docs/sync-upstream.yml.example)，**当前尚未启用**：用于发布的 CLI token 缺少 `workflow` scope，GitHub 会拒绝写入 `.github/workflows/`。启用只需在网页把该示例文件的路径改为 `.github/workflows/sync-upstream.yml` 后提交，内容无需改动。
-- 分支职责、手动同步流程、版本规则、冲突补丁集清单与同步台账见 [docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md)。
 
 ## 自行构建
 
