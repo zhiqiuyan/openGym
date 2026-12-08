@@ -22,8 +22,11 @@ HarmonyOS 没有官方 Capacitor 运行时。三条路的取舍：
 
 这也符合华为对 Web 迁移的第一阶段建议：先用 Web 组件加载现有 Web 应用上架，再逐步原生化关键页面。
 
-**前端复用**：整个 `openGym/frontend` 保持上游代码，仅新增 `frontend/src/lib/harmony/` 作为
-Capacitor 兼容层（`VITE_HARMONY=1` 时由 alias 生效）。其他 web / Android / iOS 构建不受影响。
+**前端复用**：`openGym/frontend` 与上游 v1.4.6 同源。鸿蒙专有改动集中在
+`frontend/src/lib/harmony/`（Capacitor 兼容层，由 `VITE_HARMONY=1` 的 alias 生效）、
+`vite.config.js` / `main.jsx`（同开关），以及少量构建期适配：`App.jsx` 的 `data-harmony` 标记、
+`index.css` 的鸿蒙规则、`components/TopBlur.jsx`、圣诞主题与语言包补齐。这些改动均受
+`VITE_HARMONY=1` 或 `data-harmony` 约束，其他 web / Android / iOS 构建不受影响。
 
 **已知架构偏差**（如实登记，见 `../交付文档/合规自检表.md`）：转场是前端路由而非 ArkUI Navigation，
 字阶走 Web CSS 而非系统 fp，栅格走媒体查询而非官方 4/8/12 列。这是单 Web 组件壳的固有约束，
@@ -165,7 +168,7 @@ Capacitor 插件方法是 Promise 形态，鸿蒙 `registerJavaScriptProxy` 是 
 
 ---
 
-## 六、四个关键设计决定
+## 六、五个关键设计决定
 
 ### 1. 对前端报告的平台是 `android`
 
@@ -203,7 +206,10 @@ HDS 标题栏的 `GRADIENT_BLUR`（0 → 64vp）由页面侧 `components/TopBlur
 原生壳只有一个 Web 组件，滚动发生在页面内部，原生材质层无法模糊 Web 自己画的内容。上游 1.4.6
 又加了一层固定的状态栏磨砂（`body::before`，z-index 30），会盖住渐变层（z-index 8）把过渡压成
 一道硬边；鸿蒙构建用 `data-harmony` 只停用这层静态磨砂，渐变层接管顶部区域，`#app` 的 `--sat`
-留白仍保证内容不钻到状态栏时钟下面。契约由 `src/lib/harmony-status-blur.test.js` 锁定。
+留白仍保证内容不钻到状态栏时钟下面。r17 起 `.top-blur` 的遮罩与色调均为 0%→100% 纯线性
+衰减，去掉原先 0–44% 的不透明平台段与 70% 截断，模糊强度随高度匀速变淡、无硬边。契约由
+`src/lib/harmony-status-blur.test.js` 锁定，同时断言圣诞彩灯只有灯泡/光晕/线、顶部无背景
+色带、飘雪全为六角雪花、训练页彩灯连线为下垂曲线。
 
 ---
 
@@ -230,7 +236,7 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 在鸿蒙平台自动降级，不影响训练主流程。
 
 **已按用户决定删除的鸿蒙专属能力**：实况窗（Live View Kit）与桌面卡片（Form Kit）
-曾于 r8 引入，2026-11-20 移除。r14 包内无 `LiveViewKit` / `FormKit` 代码与资源，
+曾于 r8 引入，2026-11-20 移除。r18 包内无 `LiveViewKit` / `FormKit` 代码与资源，
 不再依赖 AGC 场景权限。详见 `CHANGELOG.md` 与 `../交付文档/新特性落地与降级清单.md`。
 
 ---
@@ -310,17 +316,20 @@ HarmonyOS 7 起 AGC 支持上传后自动重签，用于发布；不解决本地
 - AI 教练原生 HTTP 路径已实现，TLS 与超时行为未在真机验证。
 - 健身提醒的 nudge check 只实现配置与存储，实际网络询问待接。
 
-签名装机后按 `../交付文档/运行与验收一页纸.md` 的 5 个画面点验。
+签名装机后按 `../交付文档/运行与验收一页纸.md` 的 6 个画面点验。
 
 ---
 
 ## 十三、与上游的关系
 
-前端仅三处鸿蒙改动：`frontend/src/lib/harmony/`（新增兼容层）、
-`frontend/vite.config.js`（alias 仅在 `VITE_HARMONY=1` 生效）、`frontend/src/main.jsx`（同开关）。
+前端的鸿蒙改动都由 `VITE_HARMONY=1` 或 `data-harmony` 开关控制：`frontend/src/lib/harmony/`
+（新增兼容层）、`frontend/vite.config.js`（alias）、`frontend/src/main.jsx`（同开关），以及
+`App.jsx` / `index.css` / `components/TopBlur.jsx` / 圣诞主题与语言包补齐中的鸿蒙专用分支。
 其他构建一行代码不受影响。上游 v1.4.5 于 2026-11-18 三方合并进来，中文语料与动作描述保留鸿蒙版翻译；
 v1.4.6 的四项功能（圣诞日历 / 摇一摇雪花 / 全局自定义热身梯度 / 首页卡片拖拽排序）于 2026-12-07
 按功能域三方合并进来，鸿蒙专有的顶栏、CJK 排版、品牌名、个人信息卡与 AI 教练设置均保留。
+合并后又在 r14–r18 逐项修正鸿蒙侧的呈现：状态栏渐变模糊被上游固定磨砂层覆盖（r14）、
+首次启动英文文案（r15）、顶部彩灯色带与线条（r16/r18）、飘雪圆点与模糊渐变平台段（r17）。
 
 完整改动历史见 `CHANGELOG.md`；官方复用出处见 `../交付文档/官方复用清单.md`；
 版本基线与拍板项见 `../交付文档/复用与合规基线.md`。
