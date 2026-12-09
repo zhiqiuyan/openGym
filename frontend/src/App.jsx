@@ -142,9 +142,19 @@ const scrollPositions = new Map()
 bindUI(useUI)   // lets the shared controls open sheets without importing the store at module scope
 
 // theme === 'system' follows the OS/browser preference instead of a fixed choice.
+// On Harmony the shell pushes the OS's change as an event (ArkWeb's own matchMedia listener is
+// wired below too); this remembers the last mode so the two paths agree and neither is lost if
+// the page happens to mount before/after the OS switch.
+let systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
 const resolveTheme = theme => theme === 'light' || theme === 'dark'
   ? theme
-  : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  : (systemDark ? 'dark' : 'light')
+// Loaded only in the Harmony build; on other platforms this is an inert, never-resolving path.
+// Kept as a promise so a switch on the very first mount still reaches the shell once it loads.
+const harmonyThemeP = HARMONY
+  ? import('./lib/harmony/theme-sync.js').catch(() => null)
+  : Promise.resolve(null)
+let lastSyncedLight = null
 
 function applyPrefs(theme, accent) {
   const de = document.documentElement
@@ -153,6 +163,14 @@ function applyPrefs(theme, accent) {
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.content = de.dataset.theme === 'light' ? '#f2f2f7' : '#000000'
   if (MOBILE) { setSystemBarsLight(de.dataset.theme === 'light'); setSystemAccent(accent) }
+  // Harmony: the native window and status-bar icons are not the page to repaint. Hand them the
+  // resolved theme so they follow a system switch (or a manual one) in the same frame. Once the
+  // module resolves, also apply the theme already on screen — the first mount can precede it.
+  if (HARMONY) {
+    const light = de.dataset.theme === 'light'
+    lastSyncedLight = light
+    harmonyThemeP.then(m => { if (m && lastSyncedLight === light) m.syncNativeTheme(light) })
+  }
 }
 
 function Shell() {
@@ -252,13 +270,34 @@ function Shell() {
   }, [ready, S.sounds])
   // 'system' needs to react live if the OS theme flips while the app is open, not just on
   // the next mount — a fixed 'dark'/'light' choice never re-fires this since matchMedia
-  // isn't consulted for those.
+  // isn't consulted for those. Two drivers: ArkWeb's own prefers-color-scheme media query
+  // (enabled by WebDarkMode.Auto in the shell) and, on Harmony, the native
+  // App.systemThemeChange event from onConfigurationUpdate. Both set the same shared flag;
+  // applyPrefs is idempotent, so a duplicate event is harmless.
   useEffect(() => {
-    if (S.theme !== 'system' || !window.matchMedia) return
-    const mql = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => applyPrefs(S.theme, accent)
-    mql.addEventListener('change', onChange)
-    return () => mql.removeEventListener('change', onChange)
+    if (S.theme !== 'system') return
+    const onChange = (dark) => {
+      systemDark = !!dark
+      const cur = useStore.getState().S
+      applyPrefs(cur.theme, seasonAccent(cur) || accentValue(cur))
+    }
+    let stopNative = null
+    let cancelled = false
+    if (HARMONY) {
+      harmonyThemeP.then(m => {
+        if (!m || cancelled) return
+        const sub = m.onSystemThemeChange(payload => onChange(payload?.dark))
+        stopNative = () => sub?.remove?.()
+      })
+    }
+    const mql = window.matchMedia?.('(prefers-color-scheme: dark)')
+    const onMql = (e) => onChange(e.matches)
+    mql?.addEventListener?.('change', onMql)
+    return () => {
+      cancelled = true
+      mql?.removeEventListener?.('change', onMql)
+      if (stopNative) stopNative()
+    }
   }, [S.theme, accent])
   // A profile that never picked a language follows the instance default or the browser (#303) —
   // worked out here, on this device, and never written into the synced state (lib/default-lang.js).

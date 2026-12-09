@@ -14,6 +14,7 @@
  */
 
 import common from '@ohos.app.ability.common';
+import { window, ColorMetrics } from '@kit.ArkUI';
 import { PluginHandler } from '../common/PluginHandler';
 import { EventHolder } from '../common/EventHolder';
 import { Json } from '../common/Json';
@@ -34,6 +35,16 @@ export class AppPlugin extends PluginHandler {
       case 'exitApp':
         this.exit();
         return '{}';
+      case 'setTheme': {
+        // The page is the single source of truth for its own theme (it may be fixed even when
+        // the OS flips). Paint the native window — the part behind the status bar and the
+        // first frame — to match, instead of leaving it on the dark launch colour. Resource
+        // colours through ColorMetrics.resourceColor: no hex is hardcoded here.
+        const p: Json = new Json(_payload);
+        const light: boolean = p.bool('light', false);
+        this.applyWindowTheme(light);
+        return '{}';
+      }
       default:
         return Json.build(['"__error":' + Json.str(String(`App: unknown method ${method}`))]);
     }
@@ -52,6 +63,42 @@ export class AppPlugin extends PluginHandler {
     if (this.emitter) {
       this.emitter.emit('App.backButton', '{}');
     }
+  }
+
+  /**
+   * The OS switched between light and dark. The page decides what that means for its own
+   * theme: only a profile set to 'system' follows this, a fixed dark/light choice keeps its
+   * own look. The emitter is the bridge, so the event reaches App.addListener on the page.
+   */
+  fireSystemThemeChange(dark: boolean): void {
+    if (this.emitter) {
+      this.emitter.emit('App.systemThemeChange', Json.build(['"dark":' + String(dark)]));
+    }
+  }
+
+  /**
+   * Match the native window to the page's resolved theme. The window colour is what shows in the
+   * status bar area and on the first frame before Web has painted; a stale dark window under a
+   * light page is exactly the "unsmooth" flash seen when the two disagree. Both colours are app
+   * resources — page_background has a base (light) and a dark qualifier — so no literal colour
+   * is written in code, and the status-bar icons flip with the page.
+   */
+  private applyWindowTheme(light: boolean): void {
+    window.getLastWindow(getContext()).then((mainWindow: window.Window) => {
+      // The page owns the theme, so pick the resource explicitly rather than relying on the
+      // system qualifier (a fixed dark profile can run on a light system, and vice versa).
+      mainWindow.setWindowBackgroundColor(ColorMetrics.resourceColor(
+        light ? $r('app.color.page_background_light') : $r('app.color.page_background')));
+      // A light icon on a dark page, a dark icon on a light page. A boolean, not a literal
+      // colour: the system supplies the actual icon colours for each mode.
+      mainWindow.setWindowSystemBarProperties({
+        isStatusBarLightIcon: !light
+      }).catch((e: BusinessError) => {
+        console.error('[App] setWindowSystemBarProperties failed:', e.message);
+      });
+    }).catch((e: BusinessError) => {
+      console.error('[App] getLastWindow failed:', e.message);
+    });
   }
 
   /** Leave the app. */

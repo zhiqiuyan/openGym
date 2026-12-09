@@ -27,8 +27,10 @@
 import { webview } from '@kit.ArkWeb';
 import { UIContext } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { Configuration, ConfigurationConstant } from '@kit.AbilityKit';
 import common from '@ohos.app.ability.common';
 import { HarmonyBridge } from '../common/HarmonyBridge';
+import { SensorGate } from '../common/SensorGate';
 import { PluginHandler } from '../common/PluginHandler';
 import { Json } from '../common/Json';
 import { APP_ORIGIN, localPathOf, readAsset, mimeOf, notFoundBody } from '../common/LocalAssets';
@@ -51,6 +53,12 @@ struct Index {
   private uiContext: UIContext = this.getUIContext();
   private bridge: HarmonyBridge = new HarmonyBridge();
   private appPlugin: AppPlugin = new AppPlugin();
+  private sensorGate: SensorGate | null = null;
+  // The system's light/dark mode, mirrored from AppStorage. Watching it lets the page follow the
+  // OS live instead of reading the scheme once on mount (Configuration / AppStorage: official
+  // dark-light adaptation pattern).
+  @StorageProp('colorMode') @Watch('onColorModeChange')
+  colorMode: ConfigurationConstant.ColorMode = ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET;
   private gymReminder: GymReminderPlugin = new GymReminderPlugin();
   private bleScale: BleScalePlugin = new BleScalePlugin();
 
@@ -58,9 +66,21 @@ struct Index {
     this.setup();
   }
 
+  /**
+   * The OS switched between light and dark. The page owns its own theme (dark / light / system),
+   * so push only the system's new colour mode to it: a page set to 'system' re-resolves, a page
+   * with a fixed choice ignores the event. Nothing is restyled here in ArkUI — the Web component
+   * paints the whole UI and its own CSS does the rest.
+   */
+  onColorModeChange(): void {
+    const dark: boolean = this.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+    this.appPlugin.fireSystemThemeChange(dark);
+  }
+
   /** Wire the bridge and the plugins. */
   private setup(): void {
     this.bridge.setController(this.controller);
+    this.sensorGate = new SensorGate(getContext(this) as common.Context);
 
     // The plugins the page may call. The names match the Capacitor plugin names the app
     // imports (frontend/src/lib/harmony/plugins.js).
@@ -151,13 +171,21 @@ struct Index {
         .fileAccess(true)
         .javaScriptProxy(this.bridge.javaScriptProxy)
         .mixedMode(MixedMode.All)
+        // Let ArkWeb's prefers-color-scheme follow the system. Without this the page's
+        // matchMedia('(prefers-color-scheme: dark)') is frozen and a 'system' theme never
+        // changes. forceDarkAccess stays false: the page already paints its own two themes and
+        // a forced dark algorithm would only invert colours the page chose deliberately.
+        .darkMode(WebDarkMode.Auto)
+        .forceDarkAccess(false)
         .width('100%')
         .layoutWeight(1)
         .onInterceptRequest((event: OnInterceptRequestEvent): WebResourceResponse | null => {
           return this.intercept(event);
         })
         // Christmas 'shake for a snow globe' reads devicemotion from the page. ArkWeb reports
-        // ProtectedResourceType.TYPE_SENSOR here; ask the user, then grant only that resource.
+        // ProtectedResourceType.TYPE_SENSOR here. Ask only on the first use of an installed
+        // version; afterwards answer with the remembered decision, so opening the page again
+        // never flashes a permission dialog (SensorGate, common/SensorGate.ets).
         .onPermissionRequest((event: OnPermissionRequestEvent) => {
           if (!event) return;
           const resources: string[] = event.request.getAccessibleResource();
@@ -165,13 +193,25 @@ struct Index {
           let hasSensor: boolean = false;
           for (const r of resources) { if (r === 'TYPE_SENSOR') { hasSensor = true; } }
           if (!hasSensor) { event.request.deny(); return; }
-          this.uiContext.showAlertDialog({
-            title: '摇一摇，雪花水晶球',
-            message: '允许页面使用运动传感器，摇一摇手机就能让水晶球里的雪花飘起来，好吗？',
-            primaryButton: { value: '拒绝', action: () => { event.request.deny(); } },
-            secondaryButton: { value: '允许', action: () => { event.request.grant(resources); } },
-            cancel: () => { event.request.deny(); }
-          });
+          const gate: SensorGate | null = this.sensorGate;
+          if (!gate || gate.shouldAsk()) {
+            this.uiContext.showAlertDialog({
+              title: '摇一摇，雪花水晶球',
+              message: '允许页面使用运动传感器，摇一摇手机就能让水晶球里的雪花飘起来，好吗？',
+              primaryButton: { value: '拒绝', action: () => {
+                gate?.remember(false);
+                event.request.deny();
+              } },
+              secondaryButton: { value: '允许', action: () => {
+                gate?.remember(true);
+                event.request.grant(resources);
+              } },
+              cancel: () => { gate?.remember(false); event.request.deny(); }
+            });
+            return;
+          }
+          // Already answered for this version: no dialog, just apply the same decision.
+          if (gate.granted()) { event.request.grant(resources); } else { event.request.deny(); }
         })
         .onPageEnd(() => {
           console.info('[Index] page loaded');
@@ -184,7 +224,10 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#0c0e12')
+    // Layer ③ of the immersive title-bar: the window/page background, in an app resource colour
+    // rather than a hardcoded hex. It matches the window background set in EntryAbility, so the
+    // first frame and transitions never reveal a white band under the status bar.
+    .backgroundColor($r('app.color.page_background'))
   }
 }
 

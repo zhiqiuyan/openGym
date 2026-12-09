@@ -1,21 +1,27 @@
 // The top of the screen while the page scrolls: the HDS title-bar gradient blur.
 //
 // HarmonyOS's own navigation bar does not switch from transparent to blurred in one step: from the
-// first pixel of scroll to 64vp the blur comes up gradually and the bar's background fades in
-// behind it (HdsNavigation → titleBar → scrollEffectOpts, scrollEffectType GRADIENT_BLUR,
-// blurEffectiveStartOffset 0 / blurEffectiveEndOffset 64). That is what makes content sliding
-// under the status bar look like it sinks away instead of being cut by a hard line.
+// first pixel of scroll to 56vp the blur comes up gradually and the bar's background fades in
+// behind it (HdsNavigation → titleBar → scrollEffectOpts, scrollEffectType
+// IMMERSIVE_GRADIENT_BLUR, blurEffectiveStartOffset 0 / blurEffectiveEndOffset 56). That is what
+// makes content sliding under the status bar look like it sinks away instead of being cut by a
+// hard line. IMMERSIVE_GRADIENT_BLUR is the immersive variant: the bar goes from completely
+// transparent to blurred over a wider area, so the transition reads as more natural than the
+// more restrained GRADIENT_BLUR (official 沉浸光感 / best-practices, bpta-spatiality-immersive).
 //
 // It has to live in the page rather than in the ArkTS shell: the shell is one Web component, and
 // the scrolling here is the document inside it — not an ArkUI List that titleBar.bindToScrollable
 // could follow, and a native layer stacked over a Web component cannot blur what the Web renders.
-// So the same curve is drawn with the page's own glass (backdrop-filter + a mask gradient), driven
-// by window.scrollY. Everything else — the ramp, the 64px end, the background fading in — is the
-// official behaviour, and the numbers are named below so they can be checked against it.
+// Immersive material (systemMaterialEffect: ADAPTIVE) likewise only takes effect inside an ArkUI
+// title bar, so the Web layer draws the equivalent with its own glass (backdrop-filter + a mask
+// gradient) driven by window.scrollY, while the shell paints the page-coloured window background
+// underneath so the first frame and transitions never reveal a white band. Everything else — the
+// ramp, the 56vp end, the background fading in — is the official behaviour, named below so it can
+// be checked against it.
 import { useEffect, useRef } from 'react'
 
-/** Where the blur is at full strength: the official blurEffectiveEndOffset, 64vp. */
-const END = 64
+/** Where the blur is at full strength: blurEffectiveEndOffset, 56vp (IMMERSIVE_GRADIENT_BLUR). */
+const END = 56
 
 export default function TopBlur ({ path }) {
   const ref = useRef(null)
@@ -26,7 +32,7 @@ export default function TopBlur ({ path }) {
     const apply = () => {
       raf = 0
       const y = window.scrollY || document.documentElement.scrollTop || 0
-      // 0 at the top of the page, 1 once 64px have gone under the bar. Clamped: a long page
+      // 0 at the top of the page, 1 once 56px have gone under the bar. Clamped: a long page
       // scrolled far keeps the full effect, it never goes past it.
       const v = Math.max(0, Math.min(1, y / END))
       el.style.setProperty('--tb', v.toFixed(3))

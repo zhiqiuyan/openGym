@@ -5,8 +5,8 @@ openGym 是开源的健身与体重记录工具，官方提供 Android（Capacit
 Capacitor 插件调用接到鸿蒙系统能力上。品牌显示名「智练场」只改展示文本，openGym 的版权、
 NOTICE、源码链接与 AGPL 归属保持不变。
 
-当前交付：**1.4.6 / versionCode 10012 / r18**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
-r18 未签名 HAP 已构建并校验，已发布到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.6>（HAP + `.sha256` + `SHA256SUMS`）；源码已推送至 `harmony` 分支，Release tag `harmony-v1.4.6` 指向提交 `17cf58bf`。
+当前交付：**1.4.6 / versionCode 10012 / r20**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
+r20 未签名 HAP 已构建并校验，已发布到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.6>（HAP + `.sha256` + `SHA256SUMS`）；源码已推送至 `harmony` 分支，Release tag `harmony-v1.4.6` 与分支同步。
 
 ## 鸿蒙版是什么
 
@@ -49,15 +49,15 @@ AI 教练新增 DeepSeek 提供商与自定义模型、华为运动健康本机�
 | Android | 上游 [Release 中的签名 APK](https://github.com/DuarteSantos8/openGym/releases/latest) |
 | Web / 自托管 | 上游的 Docker Compose 部署 |
 
-当前 `harmony-v1.4.6` 附件为 `openGym-Harmony-1.4.6-20261207-r18-unsigned.hap`
-（246,466,845 字节）、`.sha256` 单文件校验与 `SHA256SUMS` 汇总校验。下载后先校验：
+当前 `harmony-v1.4.6` 附件为 `openGym-Harmony-1.4.6-20261209-r20-unsigned.hap`
+（251,337,612 字节）、`.sha256` 单文件校验与 `SHA256SUMS` 汇总校验。下载后先校验：
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
 ```powershell
-(Get-FileHash .\openGym-Harmony-1.4.6-20261207-r18-unsigned.hap -Algorithm SHA256).Hash
+(Get-FileHash .\openGym-Harmony-1.4.6-20261209-r20-unsigned.hap -Algorithm SHA256).Hash
 ```
 
 **安装包以 `-unsigned` 结尾，未签名，不能直接安装**；签名与装机步骤见[十一、签名与上架](#十一签名与上架)。
@@ -293,7 +293,7 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 在鸿蒙平台自动降级，不影响训练主流程。
 
 **已按用户决定删除的鸿蒙专属能力**：实况窗（Live View Kit）与桌面卡片（Form Kit）
-曾于 r8 引入，2026-11-20 移除。r18 包内无 `LiveViewKit` / `FormKit` 代码与资源，
+曾于 r8 引入，2026-11-20 移除。r20 包内无 `LiveViewKit` / `FormKit` 代码与资源，
 不再依赖 AGC 场景权限。详见 `CHANGELOG.md` 与 `../交付文档/新特性落地与降级清单.md`。
 
 ---
@@ -316,7 +316,7 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 
 ## 九、体积
 
-r18 未签名 HAP 约 **235 MiB**（246,466,845 字节）：
+r20 未签名 HAP 约 **240 MiB**（251,337,612 字节）：
 
 | 部分 | 体积 | 说明 |
 | --- | --- | --- |
@@ -385,8 +385,10 @@ HarmonyOS 7 起 AGC 支持上传后自动重签，用于发布；不解决本地
 其他构建一行代码不受影响。上游 v1.4.5 于 2026-11-18 三方合并进来，中文语料与动作描述保留鸿蒙版翻译；
 v1.4.6 的四项功能（圣诞日历 / 摇一摇雪花 / 全局自定义热身梯度 / 首页卡片拖拽排序）于 2026-12-07
 按功能域三方合并进来，鸿蒙专有的顶栏、CJK 排版、品牌名、个人信息卡与 AI 教练设置均保留。
-合并后又在 r14–r18 逐项修正鸿蒙侧的呈现：状态栏渐变模糊被上游固定磨砂层覆盖（r14）、
-首次启动英文文案（r15）、顶部彩灯色带与线条（r16/r18）、飘雪圆点与模糊渐变平台段（r17）。
+合并后又在 r14–r20 逐项修正鸿蒙侧的呈现：状态栏渐变模糊被上游固定磨砂层覆盖（r14）、
+首次启动英文文案（r15）、顶部彩灯色带与线条（r16/r18）、飘雪圆点与模糊渐变平台段（r17）、
+按官方三层构成重构状态栏渐变并补齐窗口背景色兜底（r19）、传感器授权弹窗按版本只问一次与
+深浅色随系统全链路打通（r20）。
 
 完整改动历史见 `CHANGELOG.md`；官方复用出处见 `../交付文档/官方复用清单.md`；
 版本基线与拍板项见 `../交付文档/复用与合规基线.md`。

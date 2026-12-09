@@ -21,10 +21,14 @@ describe('the status bar blur on HarmonyOS', () => {
     expect(css).toMatch(/:root\[data-harmony\] body::before\{display:none\}/)
   })
 
-  it('keeps the official 0 -> 64vp ramp with a blur that grows with scroll', () => {
-    expect(topBlur).toMatch(/const END = 64/)
+  it('keeps the official 0 -> 56vp immersive gradient ramp with a blur that grows with scroll', () => {
+    // IMMERSIVE_GRADIENT_BLUR: from completely transparent to blurred over a wider area,
+    // blurEffectiveStartOffset 0 / blurEffectiveEndOffset 56 (bpta-spatiality-immersive).
+    expect(topBlur).toMatch(/const END = 56/)
+    expect(topBlur).toMatch(/IMMERSIVE_GRADIENT_BLUR/)
     expect(topBlur).toMatch(/y \/ END/)
     expect(css).toMatch(/\.top-blur\{[\s\S]*?blur\(calc\(var\(--tb,0\) \* 20px\)\)/)
+    expect(css).toMatch(/scrollEffectType\s+IMMERSIVE_GRADIENT_BLUR/)
   })
 
   it('fades the frost and its tint as one linear ramp, 0% to 100% (1.4.6/r17)', () => {

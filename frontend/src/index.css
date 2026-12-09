@@ -815,9 +815,9 @@ h4.sec{
    Transparency) sit at the very end of this file: see "translucency fallbacks" there. */
 
 /* ------------------------------------------ the top of the screen, scrolling -- */
-/* HDS title-bar gradient blur (components/TopBlur.jsx). Nothing at the top of the page, the full
-   effect 64px in: the same ramp as HdsNavigation's titleBar with scrollEffectType
-   GRADIENT_BLUR and blurEffectiveStartOffset 0 / blurEffectiveEndOffset 64.
+/* HDS title-bar immersive gradient blur (components/TopBlur.jsx). Nothing at the top of the page,
+   the full effect 56px in: the same ramp as HdsNavigation's titleBar with scrollEffectType
+   IMMERSIVE_GRADIENT_BLUR and blurEffectiveStartOffset 0 / blurEffectiveEndOffset 56.
    The mask is what makes it a gradient and not a band. Both the mask and the tint fade linearly
    from the very top to the very bottom of the element — no opaque plateau, no early cut-off — so
    the frost thins out at a steady rate and no hard line is ever drawn across the content. It sits
