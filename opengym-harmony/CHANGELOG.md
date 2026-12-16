@@ -10,6 +10,14 @@
 Release 附件名带版本号，另附 `.sha256` 与 `SHA256SUMS`。`/releases/latest` 始终指向最新版，
 应用内「检查更新」与仓库 README 都用这个地址，发新版无需改代码。
 
+## 1.4.7 (2026-12-16)
+
+- r2：版本号升至 `1.4.7`，`versionCode` 10012 → 10013、`buildVersion` 13 → 14
+- 同步上游 v1.4.7 前端功能：新增 `LazyView` 懒加载视图、`MeasurementsCard` 测量卡片、RTL 首屏方向处理，`lib/` 下 8 个模块迁移为 TypeScript，语言包、动作数据与组件更新；鸿蒙定制全部保留（首页「智练场」、DeepSeek 教练卡、鸿蒙 Symbol 图标、顶栏渐变、主题随系统、个人信息/徽章、华为运动健康、蓝牙体重秤、圣诞主题）
+- r2 修复「个人信息」打不开：合并时 `views/settings-pages.js` 取了上游版，丢失 `PAGES.profile` 路由项与 `pageVisible('profile')` 鸿蒙门控，`/settings/profile` 被重定向回设置首页；已补回 profile / Apple Health / Health Connect 门控、集成页华为健康与称重搜索词、关于页更新检查与徽章搜索条目，并保留上游 v1.4.7 新增页面
+- r2 恢复被上游覆盖的鸿蒙定制：圣诞彩灯透明 SVG 灯泡、全六角雪花、去除顶部色带光晕（r16/r17）与训练页灯串三段贝塞尔下垂曲线（r18）
+- r1 为 1.4.6/10012 过渡包且个人信息入口不可用，已作废；当前交付 r2
+
 ## 1.4.6 (2026-12-07)
 
 - 版本号与上游 v1.4.6 对齐；`versionCode` 10007 → 10008、`buildVersion` 8 → 9（鸿蒙自有序列，严格递增）

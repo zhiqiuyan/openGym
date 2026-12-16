@@ -67,11 +67,15 @@ let lazy = []
 const swStamp = {
   name: 'opengym-sw-stamp',
   apply: 'build',
+  // Vite's css-post plugin (enforce: 'post') drops empty CSS-only JS facade chunks such as
+  // `import('leaflet/dist/leaflet.css')` during generateBundle, so read the bundle after it.
+  enforce: 'post',
   configResolved(config) { outDir = resolve(config.root, config.build.outDir) },
   generateBundle(_, bundle) { lazy = lazyAssets(bundle) },
   closeBundle() {
     const html = join(outDir, 'index.html'), sw = join(outDir, 'sw.js')
     if (!existsSync(html) || !existsSync(sw)) return
+    lazy = lazy.filter(u => existsSync(join(outDir, u)))
     const stamp = createHash('sha256').update(readFileSync(html)).digest('hex').slice(0, 10)
     writeFileSync(sw, stampSw(readFileSync(sw, 'utf8'), { stamp, lazy }))
   }
@@ -139,11 +143,14 @@ const harmonyAlias = {
   '@aparajita/capacitor-secure-storage': resolve(fileURLToPath(new URL('./src/lib/harmony/plugins.js', import.meta.url)))
 }
 
+
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(appVersion) },
+  // __SEASON_CLOCK__: the seasonal QA date hook (src/lib/season-clock.js), only in a build made
+  // with VITE_SEASON_CLOCK=1 for screenshots. false everywhere else, so the hook is compiled out.
+  define: { __APP_VERSION__: JSON.stringify(appVersion), __SEASON_CLOCK__: JSON.stringify(process.env.VITE_SEASON_CLOCK === '1') },
+  resolve: harmony ? { alias: harmonyAlias } : {},
   plugins: [react(), umami, flavor, swStamp, catalogueMedia],
   base: './',
-  resolve: harmony ? { alias: harmonyAlias } : {},
   server: {
     // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/coach/core
     // and is imported by the phone build. vite build and vitest already reach it; the dev

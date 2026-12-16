@@ -5,8 +5,8 @@ openGym 是开源的健身与体重记录工具，官方提供 Android（Capacit
 Capacitor 插件调用接到鸿蒙系统能力上。品牌显示名「智练场」只改展示文本，openGym 的版权、
 NOTICE、源码链接与 AGPL 归属保持不变。
 
-当前交付：**1.4.6 / versionCode 10012 / r20**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
-r20 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.6>（HAP + `.sha256` + `SHA256SUMS`），Release 正文与附件均为 r20；源码已推送至 `harmony` 分支（最新提交 `73349764`）。Release tag `harmony-v1.4.6` 指向 r18 基线提交 `17cf58bf`（版本号未变，沿用同一 tag，未做 force 移动）。
+当前交付：**1.4.7 / versionCode 10013 / r2**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
+r2 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.7>（HAP + `.sha256` + `SHA256SUMS`），Release 正文与附件均为 r2；源码已推送至 `harmony` 分支。
 
 ## 鸿蒙版是什么
 
@@ -49,15 +49,15 @@ AI 教练新增 DeepSeek 提供商与自定义模型、华为运动健康本机�
 | Android | 上游 [Release 中的签名 APK](https://github.com/DuarteSantos8/openGym/releases/latest) |
 | Web / 自托管 | 上游的 Docker Compose 部署 |
 
-当前 `harmony-v1.4.6` 附件为 `openGym-Harmony-1.4.6-20261209-r20-unsigned.hap`
-（251,337,612 字节）、`.sha256` 单文件校验与 `SHA256SUMS` 汇总校验。下载后先校验：
+当前 `harmony-v1.4.7` 附件为 `openGym-Harmony-1.4.7-20261216-r2-unsigned.hap`
+（254,228,942 字节）、`.sha256` 单文件校验与 `SHA256SUMS` 汇总校验。下载后先校验：
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
 ```powershell
-(Get-FileHash .\openGym-Harmony-1.4.6-20261209-r20-unsigned.hap -Algorithm SHA256).Hash
+(Get-FileHash .\openGym-Harmony-1.4.7-20261216-r2-unsigned.hap -Algorithm SHA256).Hash
 ```
 
 **安装包以 `-unsigned` 结尾，未签名，不能直接安装**；签名与装机步骤见[十一、签名与上架](#十一签名与上架)。
@@ -79,7 +79,7 @@ HarmonyOS 没有官方 Capacitor 运行时。三条路的取舍：
 
 这也符合华为对 Web 迁移的第一阶段建议：先用 Web 组件加载现有 Web 应用上架，再逐步原生化关键页面。
 
-**前端复用**：`openGym/frontend` 与上游 v1.4.6 同源。鸿蒙专有改动集中在
+**前端复用**：`openGym/frontend` 与上游 v1.4.7 同源。鸿蒙专有改动集中在
 `frontend/src/lib/harmony/`（Capacitor 兼容层，由 `VITE_HARMONY=1` 的 alias 生效）、
 `vite.config.js` / `main.jsx`（同开关），以及少量构建期适配：`App.jsx` 的 `data-harmony` 标记、
 `index.css` 的鸿蒙规则、`components/TopBlur.jsx`、圣诞主题与语言包补齐。这些改动均受
@@ -125,9 +125,9 @@ opengym-harmony/
 `1.0.0`–`1.3.0` 是鸿蒙独立版本线；**从 `1.4.5` 起 `versionName` 与上游对齐**。
 `AppScope/app.json5` 是唯一版本来源：
 
-- `versionName 1.4.6` — 显示给用户，与上游一致
-- `versionCode 10012` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
-- `buildVersion 13`
+- `versionName 1.4.7` — 显示给用户，与上游一致
+- `versionCode 10013` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
+- `buildVersion 14`
 
 发版流程：
 
@@ -179,7 +179,7 @@ node hvigorw.js assembleHap --mode module -p product=default
 
 ```bash
 cd C:/HUAWEI/openGym/openGym/frontend
-VITE_MOBILE=1 VITE_HARMONY=1 VITE_HARMONY_VERSION=1.4.6 npx vite build --emptyOutDir false
+VITE_MOBILE=1 VITE_HARMONY=1 VITE_HARMONY_VERSION=1.4.7 npx vite build --emptyOutDir false
 cd C:/HUAWEI/openGym
 node _reachable.mjs --prune    # 清掉增量构建累积的哈希 chunk
 node _sync_min.mjs             # 同步 dist → rawfile
@@ -293,34 +293,36 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 在鸿蒙平台自动降级，不影响训练主流程。
 
 **已按用户决定删除的鸿蒙专属能力**：实况窗（Live View Kit）与桌面卡片（Form Kit）
-曾于 r8 引入，2026-11-20 移除。r20 包内无 `LiveViewKit` / `FormKit` 代码与资源，
+曾于 r8 引入，2026-11-20 移除。r2 包内无 `LiveViewKit` / `FormKit` 代码与资源，
 不再依赖 AGC 场景权限。详见 `CHANGELOG.md` 与 `../交付文档/新特性落地与降级清单.md`。
 
 ---
 
 ## 八、权限
 
-`entry/src/main/module.json5` 声明 11 项，每条带用户可读的理由（商店审核会看）：
+`entry/src/main/module.json5` 声明 10 项，每条带用户可读的理由（商店审核会看）：
 
 | 权限 | 用途 |
 | --- | --- |
 | `INTERNET` / `GET_NETWORK_INFO` | 连接 openGym 服务器 |
 | `KEEP_BACKGROUND_RUNNING` | 后台保持连接 |
 | `ACCESS_BLUETOOTH` | 蓝牙体重秤 |
-| `ACCELEROMETER` | 圣诞摇一摇雪花（Web 发起传感器权限请求，用户在弹窗确认） |
 | `LOCATION` / `APPROXIMATELY_LOCATION` | 健身房位置提醒 |
 | `CAMERA` | 扫码配对 |
 | `MEDIA_LOCATION` / `READ_IMAGEVIDEO` / `WRITE_IMAGEVIDEO` | 进度照片、自定义动作视频 |
+
+圣诞摇一摇的运动传感器读取由 ArkWeb 的 `onPermissionRequest`（`TYPE_SENSOR`）触发，原生侧
+`SensorGate` 弹窗确认并记住决定，不在 `module.json5` 里静态声明传感器权限。
 
 ---
 
 ## 九、体积
 
-r20 未签名 HAP 约 **240 MiB**（251,337,612 字节）：
+r2 未签名 HAP 约 **242 MiB**（254,228,942 字节）：
 
 | 部分 | 体积 | 说明 |
 | --- | --- | --- |
-| Web 产物 | ~43 MB | 25 个语言包 + 前端 chunk，与 Android/iOS mobile 构建同源 |
+| Web 产物 | ~50 MB（52,311,658 字节） | 25 个语言包 + 前端 chunk，与 Android/iOS mobile 构建同源 |
 | 动作媒体 | 13109 个文件 | 静帧 + clip，由 `catalogue/media/` stage 进包 |
 
 动作媒体不在前端构建里：Vite 只拷 `public/`，`sync-web.mjs` 要在 build 后调
@@ -388,7 +390,10 @@ v1.4.6 的四项功能（圣诞日历 / 摇一摇雪花 / 全局自定义热身�
 合并后又在 r14–r20 逐项修正鸿蒙侧的呈现：状态栏渐变模糊被上游固定磨砂层覆盖（r14）、
 首次启动英文文案（r15）、顶部彩灯色带与线条（r16/r18）、飘雪圆点与模糊渐变平台段（r17）、
 按官方三层构成重构状态栏渐变并补齐窗口背景色兜底（r19）、传感器授权弹窗按版本只问一次与
-深浅色随系统全链路打通（r20）。
+深浅色随系统全链路打通（r20）。上游 v1.4.7 的前端功能于 2026-12-16 按功能域并入（LazyView、
+MeasurementsCard、`lib/*.ts` 迁移、语言包与动作数据更新等）；r2 修复合并时
+`views/settings-pages.js` 丢失鸿蒙 `profile` 路由导致「个人信息」打不开的问题，并恢复被覆盖的
+圣诞彩灯/飘雪与训练页灯串曲线定制。
 
 完整改动历史见 `CHANGELOG.md`；官方复用出处见 `../交付文档/官方复用清单.md`；
 版本基线与拍板项见 `../交付文档/复用与合规基线.md`。

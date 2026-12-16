@@ -7,11 +7,11 @@ import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation, useNavig
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { bindUI } from './components/ui.jsx'
-import { setWeightDecimals, isoOf } from './lib/format.js'
+import { setWeightDecimals, isoOf } from './lib/format.ts'
 import { withWatchForm } from './lib/daily-form.js'
 import { accentValue, applyAccent } from './lib/accent.js'
 import { seasonAccent } from './lib/seasonal.js'
-import { setLang, useLang, baseLang, CJK_LANGS, t } from './lib/i18n.js'
+import { setLang, useLang, baseLang, t } from './lib/i18n.js'
 import { effectiveLang } from './lib/default-lang.js'
 import { setPlayOnSilent, setVibrate, setAlarmBuzzer, setNativeBuzzer } from './lib/sound.js'
 import { setKnownBands } from './lib/bands.js'
@@ -21,21 +21,21 @@ import { onGymReminderOpen, readGymConfig, readGymLeft, onGymLeft } from './lib/
 import { startForgotten, keepGoing } from './lib/forgotten-phone.js'
 import { openForgottenPrompt } from './components/ForgottenPrompt.jsx'
 import { autoGymHere } from './lib/gym-auto.js'
-import { workoutVolume, pickedExerciseConfig } from './lib/history.js'
+import { workoutVolume, pickedExerciseConfig } from './lib/history.ts'
 import { setSystemAccent, setSystemBarsLight } from './lib/system-bars.js'
 import { applyProfileSteps, profileStep } from './lib/weight-step.js'
-import { stepPlaces } from './lib/progression.js'
+import { stepPlaces } from './lib/progression.ts'
 import { applyOrientation } from './lib/orientation.js'
 import { initBackButton } from './lib/back.js'
 import { installEdgeSwipeBack, BACK_PREVIEW_EVENT } from './lib/edge-swipe-back.js'
 import { pageMotion } from './lib/page-motion.js'
-import { startWatchSync, bindWatchAppActions, patchSetIn, watchStatus, watchClaimed, onWatchClaim, markDiscarded, notePhoneOpen, ensureWatchSet } from './lib/watch-sync.js'
+import { startWatchSync, bindWatchAppActions, patchSetIn, watchStatus, watchClaimed, onWatchClaim, markDiscarded, notePhoneOpen, ensureWatchSet } from './lib/watch-sync.ts'
 import { buildSessionEntry } from './lib/session-start.js'
-import { EXIDX } from './lib/exercises.js'
+import { EXIDX } from './lib/exercises.ts'
 import { readWatchPrefs, readWatchStatus } from './lib/watch-settings.js'
 import { startWatchRelay } from './lib/watch-relay.js'
 import { startPhoneWorkout, setSessionDeadline } from './lib/phone-workout.js'
-import { stampWorkout } from './lib/sync-merge.js'
+import { stampWorkout } from './lib/sync-merge.ts'
 import { logWeighIn } from './lib/bodyweight.js'
 import { startWidgetSync } from './lib/widgets.js'
 import { startWidgetActions } from './lib/widget-logger.js'
@@ -51,18 +51,14 @@ import { installViewportGuard } from './lib/viewport-guard.js'
 import { installChipDrag } from './lib/hchips.js'
 import { syncPushSubscription } from './lib/push.js'
 import { MOBILE, nativePlatform } from './lib/mobile.js'
-// The HarmonyOS edition: its shell is a single Web component, so the system's own title-bar
-// gradient blur is drawn by the page instead (components/TopBlur.jsx, index.css .top-blur).
-const HARMONY = import.meta.env.VITE_HARMONY === '1'
 import { isOn } from './lib/modules.js'
 import { useTour } from './lib/tour.js'
 import { useTourOffer } from './lib/tour-offer.js'
-import { exitWorkoutEdit, startFlow, beginWorkout, bwSheet, finishWorkoutNow, confirmSheet } from './sheets.jsx'
+import { exitWorkoutEdit, beginWorkout, bwSheet, finishWorkoutNow, confirmSheet } from './sheets.jsx'
 import { BrandMark } from './components/BrandLogo.jsx'
 import TabBar from './components/TabBar.jsx'
 import { startOrPreview, startPickerSheet } from './components/StartSheets.jsx'
 import ScrollTopButton from './components/ScrollTopButton.jsx'
-import TopBlur from './components/TopBlur.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
 import Toast from './components/Toast.jsx'
@@ -82,22 +78,27 @@ import Home from './views/Home.jsx'
 import { tintCss } from './lib/streak-icons.js'
 import Plan from './views/Plan.jsx'
 import Workout from './views/Workout.jsx'
+import { lazyView as lazyViewOf } from './components/LazyView.jsx'
+
+// HarmonyOS has no Capacitor runtime: the phone shell is an ArkUI Web component with a native
+// bridge. The globals have to be in place before the first render — lib/platform-now.js reads
+// globalThis.Capacitor synchronously there — so this is the very first import's job. The flag
+// is a build-time define, so every other build folds the whole import away.
+if (import.meta.env.VITE_HARMONY === '1') {
+  const { installHarmony } = await import('./lib/harmony/index.js')
+  installHarmony()
+  import('./lib/harmony/theme-sync.js').catch(() => null)
+}
+
 
 // Screens most sessions never open (the Coach, the admin dashboard, photos, measurements, the
 // balance check) are their own chunks rather than part of the code every start parses: ~200 KB
 // of the main bundle. They are fetched once the app is idle after the start (the service worker
 // and the phone build hold them locally anyway), so by the time one is opened it renders at once,
 // in the same frame, as before; only a tap within the first moments can see one empty frame.
+// (components/LazyView.jsx: the same element tree before and after, so nothing remounts.)
 const views = []
-function lazyView(load) {
-  let View = null
-  const fetchIt = () => load().then(m => { View = m.default; return m })
-  const Lazy = lazy(fetchIt)
-  views.push(fetchIt)
-  return function LazyView(props) {
-    return View ? <View {...props} /> : <Suspense fallback={null}><Lazy {...props} /></Suspense>
-  }
-}
+const lazyView = load => lazyViewOf(load, views)
 const Admin = lazyView(() => import('./views/Admin.jsx'))
 const CoachChat = lazyView(() => import('./views/CoachChat.jsx'))
 const Connect = lazyView(() => import('./views/Connect.jsx'))
@@ -142,19 +143,9 @@ const scrollPositions = new Map()
 bindUI(useUI)   // lets the shared controls open sheets without importing the store at module scope
 
 // theme === 'system' follows the OS/browser preference instead of a fixed choice.
-// On Harmony the shell pushes the OS's change as an event (ArkWeb's own matchMedia listener is
-// wired below too); this remembers the last mode so the two paths agree and neither is lost if
-// the page happens to mount before/after the OS switch.
-let systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
 const resolveTheme = theme => theme === 'light' || theme === 'dark'
   ? theme
-  : (systemDark ? 'dark' : 'light')
-// Loaded only in the Harmony build; on other platforms this is an inert, never-resolving path.
-// Kept as a promise so a switch on the very first mount still reaches the shell once it loads.
-const harmonyThemeP = HARMONY
-  ? import('./lib/harmony/theme-sync.js').catch(() => null)
-  : Promise.resolve(null)
-let lastSyncedLight = null
+  : (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 
 function applyPrefs(theme, accent) {
   const de = document.documentElement
@@ -163,14 +154,6 @@ function applyPrefs(theme, accent) {
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.content = de.dataset.theme === 'light' ? '#f2f2f7' : '#000000'
   if (MOBILE) { setSystemBarsLight(de.dataset.theme === 'light'); setSystemAccent(accent) }
-  // Harmony: the native window and status-bar icons are not the page to repaint. Hand them the
-  // resolved theme so they follow a system switch (or a manual one) in the same frame. Once the
-  // module resolves, also apply the theme already on screen — the first mount can precede it.
-  if (HARMONY) {
-    const light = de.dataset.theme === 'light'
-    lastSyncedLight = light
-    harmonyThemeP.then(m => { if (m && lastSyncedLight === light) m.syncNativeTheme(light) })
-  }
 }
 
 function Shell() {
@@ -245,13 +228,6 @@ function Shell() {
   useEffect(() => { applyPrefs(S.theme, accent) }, [S.theme, accent])
   // Settings → Icons: openGym's own or the emoji (components/Glyph.jsx, index.css .glyph).
   useEffect(() => { document.documentElement.dataset.icons = S.icons === 'emoji' ? 'emoji' : 'opengym' }, [S.icons])
-  // HarmonyOS only: the HDS gradient blur (components/TopBlur.jsx) owns the top of the screen.
-  // Upstream's fixed status-bar frost (body::before) would sit above it as a hard band and hide
-  // the 0 -> 64vp ramp, so the stylesheet switches that layer off when this flag is set.
-  useEffect(() => {
-    if (HARMONY) document.documentElement.dataset.harmony = '1'
-    else delete document.documentElement.dataset.harmony
-  }, [])
   // Settings → Icons → your own streak flame and freeze: the tints around them come from their
   // colour (lib/streak-icons.js tintCss), one <style> per page, emptied on Reset to default.
   const ownTints = tintCss({ flameIcon: S.flameIcon, freezeIcon: S.freezeIcon })
@@ -270,44 +246,19 @@ function Shell() {
   }, [ready, S.sounds])
   // 'system' needs to react live if the OS theme flips while the app is open, not just on
   // the next mount — a fixed 'dark'/'light' choice never re-fires this since matchMedia
-  // isn't consulted for those. Two drivers: ArkWeb's own prefers-color-scheme media query
-  // (enabled by WebDarkMode.Auto in the shell) and, on Harmony, the native
-  // App.systemThemeChange event from onConfigurationUpdate. Both set the same shared flag;
-  // applyPrefs is idempotent, so a duplicate event is harmless.
+  // isn't consulted for those.
   useEffect(() => {
-    if (S.theme !== 'system') return
-    const onChange = (dark) => {
-      systemDark = !!dark
-      const cur = useStore.getState().S
-      applyPrefs(cur.theme, seasonAccent(cur) || accentValue(cur))
-    }
-    let stopNative = null
-    let cancelled = false
-    if (HARMONY) {
-      harmonyThemeP.then(m => {
-        if (!m || cancelled) return
-        const sub = m.onSystemThemeChange(payload => onChange(payload?.dark))
-        stopNative = () => sub?.remove?.()
-      })
-    }
-    const mql = window.matchMedia?.('(prefers-color-scheme: dark)')
-    const onMql = (e) => onChange(e.matches)
-    mql?.addEventListener?.('change', onMql)
-    return () => {
-      cancelled = true
-      mql?.removeEventListener?.('change', onMql)
-      if (stopNative) stopNative()
-    }
+    if (S.theme !== 'system' || !window.matchMedia) return
+    const mql = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => applyPrefs(S.theme, accent)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
   }, [S.theme, accent])
   // A profile that never picked a language follows the instance default or the browser (#303) —
   // worked out here, on this device, and never written into the synced state (lib/default-lang.js).
   const config = useStore(s => s.config)
   const lang = effectiveLang(S, config)
-  // Chinese reads better without the English original in brackets: the names are already
-  // the established terms there, and the mixed script makes a long list hard to scan.
-  // The setting stays available, so a reader who wants it can turn it back on.
-  const enParensDefault = !CJK_LANGS.has(baseLang(lang))
-  useEffect(() => { setLang(lang, S.enParens?.[baseLang(lang)] ?? enParensDefault, S.enOnly?.[baseLang(lang)] === true) }, [lang, S.enParens, S.enOnly])
+  useEffect(() => { setLang(lang, S.enParens?.[baseLang(lang)] ?? true, S.enOnly?.[baseLang(lang)] === true) }, [lang, S.enParens, S.enOnly])
   // Same shape as the language: a module-level display setting, pushed when it changes (#139).
   // The profile's weight step (Settings → Weight step, lib/weight-step.js) stands in for each lift's
   // default step. Set while the shell renders, before the screens under it work out a step, and
@@ -519,11 +470,6 @@ function Shell() {
           would ride along with the page for the length of it. Decides for itself when to show —
           including on the sign-in screen, when the server has just ended the session. */}
       <SyncBanner />
-      {/* The HDS title-bar gradient blur at the top of the screen: nothing at rest, the full
-          effect 120px into the scroll, so content sinking under the status bar fades into the
-          background instead of being cut by a line (components/TopBlur.jsx). HarmonyOS only:
-          the other shells draw their own status bar and never asked for it. */}
-      {HARMONY && authed && <TopBlur path={loc.pathname} />}
       {!noTabs && <TabBar onStart={startOrPreview} onPick={startPickerSheet} />}
       {!noTabs && authed && <ScrollTopButton off={loc.pathname === '/workout'} path={loc.pathname} />}
       <RestTimer />
@@ -569,6 +515,9 @@ function Page({ loc, render, under = false, scrollY = 0, motion = 'fade' }) {
     </div>
   </div>
 }
+
+/** What a widget, shortcut, Siri or NFC link may do. Starts go through the preview-aware start. */
+export const widgetLinkDeps = () => ({ getS: () => useStore.getState().S, nav, navToWorkout, start: startOrPreview, bwSheet, todayIds: todayRoutineIds, finishSheet: requestLiveFinish })
 
 export default function App() {
   const boot = useStore(s => s.boot)
@@ -683,7 +632,7 @@ export default function App() {
   useEffect(() => {
     if (!MOBILE) return
     let stop = null, gone = false
-    startWidgetLinks({ getS: () => useStore.getState().S, nav, navToWorkout, startFlow, bwSheet, todayIds: todayRoutineIds, finishSheet: requestLiveFinish })
+    startWidgetLinks(widgetLinkDeps())
       .then(fn => { if (gone) fn(); else stop = fn }).catch(() => {})
     return () => { gone = true; stop?.() }
   }, [])
