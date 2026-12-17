@@ -3,9 +3,9 @@
     "bundleName": "ch.duartesantos.opengym",
     "vendor": "openGym",
     // HarmonyOS edition has its own version line, independent of the Android/web releases.
-    "versionCode": 10013,
+    "versionCode": 10014,
     "versionName": "1.4.7",
-    "buildVersion": "14",
+    "buildVersion": "15",
     "icon": "$media:layered_image",
     "label": "$string:app_name"
   }

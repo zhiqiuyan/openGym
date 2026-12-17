@@ -5,8 +5,8 @@ openGym 是开源的健身与体重记录工具，官方提供 Android（Capacit
 Capacitor 插件调用接到鸿蒙系统能力上。品牌显示名「智练场」只改展示文本，openGym 的版权、
 NOTICE、源码链接与 AGPL 归属保持不变。
 
-当前交付：**1.4.7 / versionCode 10013 / r2**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
-r2 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.7>（HAP + `.sha256` + `SHA256SUMS`），Release 正文与附件均为 r2；源码已推送至 `harmony` 分支。
+当前交付：**1.4.7 / versionCode 10014 / r3**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
+r3 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.7>（HAP + `.sha256` + `SHA256SUMS`），Release 正文与附件均为 r3；源码已推送至 `harmony` 分支。
 
 ## 鸿蒙版是什么
 
@@ -49,15 +49,15 @@ AI 教练新增 DeepSeek 提供商与自定义模型、华为运动健康本机�
 | Android | 上游 [Release 中的签名 APK](https://github.com/DuarteSantos8/openGym/releases/latest) |
 | Web / 自托管 | 上游的 Docker Compose 部署 |
 
-当前 `harmony-v1.4.7` 附件为 `openGym-Harmony-1.4.7-20261216-r2-unsigned.hap`
-（254,228,942 字节）、`.sha256` 单文件校验与 `SHA256SUMS` 汇总校验。下载后先校验：
+当前 `harmony-v1.4.7` 附件为 `openGym-Harmony-1.4.7-20261217-r3-unsigned.hap`
+（254,228,944 字节）、`.sha256` 单文件校验与 `SHA256SUMS` 汇总校验。下载后先校验：
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
 ```powershell
-(Get-FileHash .\openGym-Harmony-1.4.7-20261216-r2-unsigned.hap -Algorithm SHA256).Hash
+(Get-FileHash .\openGym-Harmony-1.4.7-20261217-r3-unsigned.hap -Algorithm SHA256).Hash
 ```
 
 **安装包以 `-unsigned` 结尾，未签名，不能直接安装**；签名与装机步骤见[十一、签名与上架](#十一签名与上架)。
@@ -126,8 +126,8 @@ opengym-harmony/
 `AppScope/app.json5` 是唯一版本来源：
 
 - `versionName 1.4.7` — 显示给用户，与上游一致
-- `versionCode 10013` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
-- `buildVersion 14`
+- `versionCode 10014` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
+- `buildVersion 15`
 
 发版流程：
 
@@ -293,7 +293,7 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 在鸿蒙平台自动降级，不影响训练主流程。
 
 **已按用户决定删除的鸿蒙专属能力**：实况窗（Live View Kit）与桌面卡片（Form Kit）
-曾于 r8 引入，2026-11-20 移除。r2 包内无 `LiveViewKit` / `FormKit` 代码与资源，
+曾于 r8 引入，2026-11-20 移除。r3 包内无 `LiveViewKit` / `FormKit` 代码与资源，
 不再依赖 AGC 场景权限。详见 `CHANGELOG.md` 与 `../交付文档/新特性落地与降级清单.md`。
 
 ---
@@ -318,7 +318,7 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 
 ## 九、体积
 
-r2 未签名 HAP 约 **242 MiB**（254,228,942 字节）：
+r3 未签名 HAP 约 **242 MiB**（254,228,944 字节）：
 
 | 部分 | 体积 | 说明 |
 | --- | --- | --- |
@@ -393,7 +393,8 @@ v1.4.6 的四项功能（圣诞日历 / 摇一摇雪花 / 全局自定义热身�
 深浅色随系统全链路打通（r20）。上游 v1.4.7 的前端功能于 2026-12-16 按功能域并入（LazyView、
 MeasurementsCard、`lib/*.ts` 迁移、语言包与动作数据更新等）；r2 修复合并时
 `views/settings-pages.js` 丢失鸿蒙 `profile` 路由导致「个人信息」打不开的问题，并恢复被覆盖的
-圣诞彩灯/飘雪与训练页灯串曲线定制。
+圣诞彩灯/飘雪与训练页灯串曲线定制。r3 把应用级资源 `AppScope/.../string.json` 的 `app_name`
+从 `openGym` 改为「智练场」，系统与启动器显示的应用名称统一为「智练场」。
 
 完整改动历史见 `CHANGELOG.md`；官方复用出处见 `../交付文档/官方复用清单.md`；
 版本基线与拍板项见 `../交付文档/复用与合规基线.md`。
