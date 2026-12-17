@@ -3,6 +3,12 @@ export default {
   "Update": "更新",
   "New in {0}": "{0} 新功能",
   "openGym {0} is out": "openGym {0} 已发布",
+  // --- What’s new 1.4.7 (upstream v1.4.7) ---
+  "Training max plans like 5/3/1: a top set, back-off sets and sets to failure, all worked out for you.": "像 5/3/1 这种按训练极限（TM）安排的训练计划：主组、退让组和力竭组，全部替你算好。",
+  "Workout went off script? At the end, tick what to keep and your routine catches up.": "训练没按计划走？结束时勾选要保留的内容，训练计划会自动跟上。",
+  "One date, several routines. Legs in the morning, a run at night, both on the plan.": "同一天安排多个训练：早上练腿，晚上跑步，两个都在计划里。",
+  "The new All sets share picture puts every set of your workout on one long image.": "新的“全部组”分享图把这次训练的每一组都放进一张长图。",
+  "Forgot to log a workout? Tap any past day and add it there.": "忘了记录训练？点任意过去的日期，就能在那里补记。",
   // --- What’s new 1.4.6 (upstream v1.4.6) ---
   "Shake your phone in December and the snow goes wild, like a snow globe.": "十二月摇一摇手机，雪花就会像水晶球里一样狂舞。",
   "Workouts open on the dumbbells you own. No more 30 kg when your rack stops at 28.": "训练会用你真正拥有的哑铃开始。哑铃架只到 28 公斤，就不会再出现 30 公斤。",

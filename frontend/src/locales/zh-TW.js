@@ -2,6 +2,12 @@ export default {
   "Update": "更新",
   "New in {0}": "{0} 新功能",
   "openGym {0} is out": "openGym {0} 已推出",
+  // --- What’s new 1.4.7 (upstream v1.4.7) ---
+  "Training max plans like 5/3/1: a top set, back-off sets and sets to failure, all worked out for you.": "像 5/3/1 這類依訓練極限（TM）安排的訓練計畫：主組、退讓組和力竭組，全部幫你算好。",
+  "Workout went off script? At the end, tick what to keep and your routine catches up.": "訓練沒照計畫走？結束時勾選要保留的內容，訓練計畫就會自動跟上。",
+  "One date, several routines. Legs in the morning, a run at night, both on the plan.": "同一天安排多個訓練：早上練腿，晚上跑步，兩個都在計畫裡。",
+  "The new All sets share picture puts every set of your workout on one long image.": "新的「全部組」分享圖把這次訓練的每一組都放進一張長圖。",
+  "Forgot to log a workout? Tap any past day and add it there.": "忘了記錄訓練？點任意過去的日期，就能在那裡補記。",
   // --- What’s new 1.4.6 (upstream v1.4.6) ---
   "Shake your phone in December and the snow goes wild, like a snow globe.": "十二月搖一搖手機，雪花就會像雪花球裡一樣狂舞。",
   "Workouts open on the dumbbells you own. No more 30 kg when your rack stops at 28.": "訓練會用你真正擁有的啞鈴開始。啞鈴架只到 28 公斤，就不會再出現 30 公斤。",

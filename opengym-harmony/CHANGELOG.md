@@ -12,6 +12,7 @@ Release 附件名带版本号，另附 `.sha256` 与 `SHA256SUMS`。`/releases/l
 
 ## 1.4.7 (2026-12-16)
 
+- r4：修复「新功能」弹窗英文——`locales/zh.js` 与 `locales/zh-TW.js` 缺少 v1.4.7 更新说明 5 条译文（其余语言包在上游均已翻译），首次启动时的「1.4.7 新功能」弹窗中 5 行内容显示为英文；已补齐简繁中文译文。`versionCode` 10014 → 10015、`buildVersion` 15 → 16（versionName 仍为 1.4.7）
 - r3：修复系统/启动器显示的应用名称为「openGym」的问题——`AppScope/resources/base/element/string.json` 的 `app_name` 改为「智练场」（此前只有 entry 模块字符串是「智练场」，应用级资源覆盖了它）；`versionCode` 10013 → 10014、`buildVersion` 14 → 15（versionName 仍为 1.4.7）
 - r2：版本号升至 `1.4.7`，`versionCode` 10012 → 10013、`buildVersion` 13 → 14
 - 同步上游 v1.4.7 前端功能：新增 `LazyView` 懒加载视图、`MeasurementsCard` 测量卡片、RTL 首屏方向处理，`lib/` 下 8 个模块迁移为 TypeScript，语言包、动作数据与组件更新；鸿蒙定制全部保留（首页「智练场」、DeepSeek 教练卡、鸿蒙 Symbol 图标、顶栏渐变、主题随系统、个人信息/徽章、华为运动健康、蓝牙体重秤、圣诞主题）
