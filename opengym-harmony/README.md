@@ -6,7 +6,7 @@ Capacitor 插件调用接到鸿蒙系统能力上。品牌显示名「智练场�
 NOTICE、源码链接与 AGPL 归属保持不变。
 
 当前交付：**1.4.7 / versionCode 10015 / r4**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
-r4 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.7>（HAP + `.sha256` + `SHA256SUMS-r4`），Release 正文为 r4；源码提交 `a5bc09b7` 已推送，`harmony` 分支与 tag `harmony-v1.4.7` 均已指向该提交（r4 改动仅涉及 zh/zh-TW 语言包与版本文档）。Release 上仍保留被 r4 取代的 r3 旧附件（`.hap` 与 `.sha256`），删除被环境安全策略拦截，以 r4 附件与 `SHA256SUMS-r4` 为准。
+r4 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.7>（HAP + `.sha256` + `SHA256SUMS-r4`），Release 正文为 r4；源码提交 `a5bc09b7` 已推送，`harmony` 分支与 tag `harmony-v1.4.7` 均已指向最新提交（r4 改动仅涉及 zh/zh-TW 语言包与版本文档）。Release 附件已清理为 r4：r3 旧 HAP 与 `.sha256` 已删除，`SHA256SUMS` 内容已更新为 r4 的校验值，与 `SHA256SUMS-r4` 一致。
 
 ## 鸿蒙版是什么
 
