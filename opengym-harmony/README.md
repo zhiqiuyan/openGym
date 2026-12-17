@@ -6,7 +6,7 @@ Capacitor 插件调用接到鸿蒙系统能力上。品牌显示名「智练场�
 NOTICE、源码链接与 AGPL 归属保持不变。
 
 当前交付：**1.4.7 / versionCode 10015 / r4**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
-r4 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.7>（HAP + `.sha256` + `SHA256SUMS`），Release 正文与附件均为 r4；源码已推送至 `harmony` 分支。
+r4 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.7>（HAP + `.sha256` + `SHA256SUMS-r4`），Release 正文为 r4；源码提交 `a5bc09b7` 已推送，`harmony` 分支与 tag `harmony-v1.4.7` 均已指向该提交（r4 改动仅涉及 zh/zh-TW 语言包与版本文档）。Release 上仍保留被 r4 取代的 r3 旧附件（`.hap` 与 `.sha256`），删除被环境安全策略拦截，以 r4 附件与 `SHA256SUMS-r4` 为准。
 
 ## 鸿蒙版是什么
 
@@ -50,10 +50,10 @@ AI 教练新增 DeepSeek 提供商与自定义模型、华为运动健康本机�
 | Web / 自托管 | 上游的 Docker Compose 部署 |
 
 当前 `harmony-v1.4.7` 附件为 `openGym-Harmony-1.4.7-20261217-r4-unsigned.hap`
-（254,230,703 字节）、`.sha256` 单文件校验与 `SHA256SUMS` 汇总校验。下载后先校验：
+（254,230,703 字节）、`.sha256` 单文件校验与 `SHA256SUMS-r4` 汇总校验。下载后先校验：
 
 ```bash
-sha256sum -c SHA256SUMS
+sha256sum -c SHA256SUMS-r4
 ```
 
 ```powershell
