@@ -5,8 +5,8 @@ openGym 是开源的健身与体重记录工具，官方提供 Android（Capacit
 Capacitor 插件调用接到鸿蒙系统能力上。品牌显示名「智练场」只改展示文本，openGym 的版权、
 NOTICE、源码链接与 AGPL 归属保持不变。
 
-当前交付：**1.4.7 / versionCode 10015 / r4**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
-r4 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.7>（HAP + `.sha256` + `SHA256SUMS-r4`），Release 正文为 r4；源码提交 `a5bc09b7` 已推送，`harmony` 分支与 tag `harmony-v1.4.7` 均已指向最新提交（r4 改动仅涉及 zh/zh-TW 语言包与版本文档）。Release 附件已清理为 r4：r3 旧 HAP 与 `.sha256` 已删除，`SHA256SUMS` 内容已更新为 r4 的校验值，与 `SHA256SUMS-r4` 一致。
+当前交付：**1.4.7 / versionCode 10016 / r5**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
+r5 未签名 HAP 已在本机构建并校验（`openGym-Harmony-1.4.7-20261223-r5-unsigned.hap`，254,232,570 字节，SHA256 `d04c077c…87fc66`），附件上传与远端同步进度以下文「同步状态」为准。r5 改动：圣诞老人飞行间隔 90 秒 → 10 分钟、首次等待 6–10 秒 → 20–24 秒，并跨重启记忆上次出现时间；传感器授权弹窗改为仅在首次安装后出现一次（不再随 `versionCode` 重置），首次弹窗期间的并发请求排队共用同一答案。
 
 ## 鸿蒙版是什么
 
@@ -49,15 +49,16 @@ AI 教练新增 DeepSeek 提供商与自定义模型、华为运动健康本机�
 | Android | 上游 [Release 中的签名 APK](https://github.com/DuarteSantos8/openGym/releases/latest) |
 | Web / 自托管 | 上游的 Docker Compose 部署 |
 
-当前 `harmony-v1.4.7` 附件为 `openGym-Harmony-1.4.7-20261217-r4-unsigned.hap`
-（254,230,703 字节）、`.sha256` 单文件校验与 `SHA256SUMS-r4` 汇总校验。下载后先校验：
+当前交付包为 `openGym-Harmony-1.4.7-20261223-r5-unsigned.hap`
+（254,232,570 字节，SHA256 `d04c077cc75804b30f8e525b21828c1f7870c1b3ad4a3d5bcb1d3d1b1887fc66`）、
+`.sha256` 单文件校验与 `SHA256SUMS` 汇总校验。下载后先校验：
 
 ```bash
-sha256sum -c SHA256SUMS-r4
+sha256sum -c openGym-Harmony-1.4.7-20261223-r5-unsigned.hap.sha256
 ```
 
 ```powershell
-(Get-FileHash .\openGym-Harmony-1.4.7-20261217-r4-unsigned.hap -Algorithm SHA256).Hash
+(Get-FileHash .\openGym-Harmony-1.4.7-20261223-r5-unsigned.hap -Algorithm SHA256).Hash
 ```
 
 **安装包以 `-unsigned` 结尾，未签名，不能直接安装**；签名与装机步骤见[十一、签名与上架](#十一签名与上架)。
@@ -126,8 +127,8 @@ opengym-harmony/
 `AppScope/app.json5` 是唯一版本来源：
 
 - `versionName 1.4.7` — 显示给用户，与上游一致
-- `versionCode 10015` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
-- `buildVersion 16`
+- `versionCode 10016` — 鸿蒙自有序列，严格递增才能覆盖安装，不与 Android 共用数字
+- `buildVersion 17`
 
 发版流程：
 
@@ -293,7 +294,7 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 在鸿蒙平台自动降级，不影响训练主流程。
 
 **已按用户决定删除的鸿蒙专属能力**：实况窗（Live View Kit）与桌面卡片（Form Kit）
-曾于 r8 引入，2026-11-20 移除。r4 包内无 `LiveViewKit` / `FormKit` 代码与资源，
+曾于 r8 引入，2026-11-20 移除。r5 包内无 `LiveViewKit` / `FormKit` 代码与资源，
 不再依赖 AGC 场景权限。详见 `CHANGELOG.md` 与 `../交付文档/新特性落地与降级清单.md`。
 
 ---
@@ -312,13 +313,13 @@ iOS 健康、MLKit 下载模块。上游 `live-activity.js` / `widgets.js` 是 i
 | `MEDIA_LOCATION` / `READ_IMAGEVIDEO` / `WRITE_IMAGEVIDEO` | 进度照片、自定义动作视频 |
 
 圣诞摇一摇的运动传感器读取由 ArkWeb 的 `onPermissionRequest`（`TYPE_SENSOR`）触发，原生侧
-`SensorGate` 弹窗确认并记住决定，不在 `module.json5` 里静态声明传感器权限。
+`SensorGate` 弹窗确认后终身记住决定（仅首次安装后询问一次，升级不重复弹窗；r3/r4 的旧偏好键视为已询问），不在 `module.json5` 里静态声明传感器权限。
 
 ---
 
 ## 九、体积
 
-r4 未签名 HAP 约 **242 MiB**（254,230,703 字节）：
+r5 未签名 HAP 约 **242 MiB**（254,232,570 字节）：
 
 | 部分 | 体积 | 说明 |
 | --- | --- | --- |
@@ -389,14 +390,15 @@ v1.4.6 的四项功能（圣诞日历 / 摇一摇雪花 / 全局自定义热身�
 按功能域三方合并进来，鸿蒙专有的顶栏、CJK 排版、品牌名、个人信息卡与 AI 教练设置均保留。
 合并后又在 r14–r20 逐项修正鸿蒙侧的呈现：状态栏渐变模糊被上游固定磨砂层覆盖（r14）、
 首次启动英文文案（r15）、顶部彩灯色带与线条（r16/r18）、飘雪圆点与模糊渐变平台段（r17）、
-按官方三层构成重构状态栏渐变并补齐窗口背景色兜底（r19）、传感器授权弹窗按版本只问一次与
+按官方三层构成重构状态栏渐变并补齐窗口背景色兜底（r19）、传感器授权弹窗按版本只问一次（r20；r5 起改为仅首次安装问一次）与
 深浅色随系统全链路打通（r20）。上游 v1.4.7 的前端功能于 2026-12-16 按功能域并入（LazyView、
 MeasurementsCard、`lib/*.ts` 迁移、语言包与动作数据更新等）；r2 修复合并时
 `views/settings-pages.js` 丢失鸿蒙 `profile` 路由导致「个人信息」打不开的问题，并恢复被覆盖的
 圣诞彩灯/飘雪与训练页灯串曲线定制。r3 把应用级资源 `AppScope/.../string.json` 的 `app_name`
 从 `openGym` 改为「智练场」，系统与启动器显示的应用名称统一为「智练场」。r4 补齐
 `locales/zh.js` 与 `locales/zh-TW.js` 缺失的 v1.4.7 更新说明 5 条译文，首次启动时「1.4.7 新功能」
-弹窗内容不再显示为英文。
+弹窗内容不再显示为英文。r5 降低圣诞老人飞行频次（间隔 90 秒 → 10 分钟、首次等待 20–24 秒、跨重启记忆），
+并将传感器授权弹窗从「每个 versionCode 问一次」改为「仅首次安装后问一次」。
 
 完整改动历史见 `CHANGELOG.md`；官方复用出处见 `../交付文档/官方复用清单.md`；
 版本基线与拍板项见 `../交付文档/复用与合规基线.md`。

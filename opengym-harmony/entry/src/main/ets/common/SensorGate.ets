@@ -1,33 +1,37 @@
 /*
- * SensorGate — the one-time "shake for snow" permission prompt.
+ * SensorGate — the once-per-install "shake for snow" permission prompt.
  *
  * ArkWeb asks the shell through onPermissionRequest every time the Christmas page reads
  * devicemotion. Asking on every request is intrusive, and the answer has to survive a WebView
  * reload. So the choice is kept in the app's own preferences (the official lightweight
- * key-value store), together with the version it was given for:
+ * key-value store), together with an "asked" flag that is independent of the app version:
  *
- *   - install / first use of a version: show the Chinese dialog once;
- *   - every later request in that version: answer silently with the remembered decision;
- *   - after an update (versionCode changed): show it once again.
+ *   - first launch after install: show the Chinese dialog once;
+ *   - every later request — page reloads, restarts and app updates included: answer silently
+ *     with the remembered decision.
  *
- * The version comes from bundleManager.getBundleInfoForSelfSync, never from a hardcoded number,
- * so the gate follows the build declared in app.json5 automatically. No preference store in this
- * app is encrypted; only a yes/no answer and a version number are kept here, never a secret.
+ * The flag is never tied to versionCode, so updating the app does not bring the dialog back;
+ * only clearing the app's data or reinstalling starts over. A legacy `askedVersion` key written
+ * by earlier builds (r3 / r4) counts as answered, so upgrading from them does not ask again.
+ * No preference store in this app is encrypted; only a yes/no answer and an asked flag are kept
+ * here, never a secret.
  */
 
 import { preferences } from '@kit.ArkData';
-import { bundleManager } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import common from '@ohos.app.ability.common';
 
 const STORE: string = 'opengym_sensor';
-const KEY_VERSION: string = 'askedVersion';
+const KEY_ASKED: string = 'asked';
+const KEY_LEGACY_VERSION: string = 'askedVersion';
 const KEY_DECISION: string = 'decision';
 const GRANTED: string = 'granted';
 
 export class SensorGate {
+  // Fallback when the preference store cannot be opened: still answer once per process.
+  private static memoryAsked: boolean = false;
+  private static memoryDecision: boolean = false;
   private store: preferences.Preferences | null = null;
-  private version: number = -1;
 
   constructor(context: common.Context) {
     try {
@@ -35,32 +39,28 @@ export class SensorGate {
     } catch (error) {
       console.error('[SensorGate] open failed:', (error as BusinessError).message);
     }
-    try {
-      this.version = bundleManager.getBundleInfoForSelfSync(
-        bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT).versionCode;
-    } catch (error) {
-      console.error('[SensorGate] version failed:', (error as BusinessError).message);
-    }
   }
 
-  /** Whether this installed version still owes the user one prompt. */
+  /** Whether this install still owes the user the one prompt. */
   shouldAsk(): boolean {
     if (!this.store) {
-      return true;
+      return !SensorGate.memoryAsked;
     }
     try {
-      const asked = this.store.getSync(KEY_VERSION, -1) as number;
-      return asked !== this.version;
+      const asked: boolean = this.store.getSync(KEY_ASKED, false) as boolean === true;
+      // Builds before r5 recorded only the version they asked for; that answer still stands.
+      const legacyAsked: number = this.store.getSync(KEY_LEGACY_VERSION, -1) as number;
+      return !asked && legacyAsked < 0;
     } catch (error) {
       console.error('[SensorGate] read failed:', (error as BusinessError).message);
       return true;
     }
   }
 
-  /** The answer remembered for this version. A store that cannot be read means deny. */
+  /** The remembered answer. A store that cannot be read means deny. */
   granted(): boolean {
     if (!this.store) {
-      return false;
+      return SensorGate.memoryDecision;
     }
     try {
       return this.store.getSync(KEY_DECISION, '') as string === GRANTED;
@@ -70,13 +70,15 @@ export class SensorGate {
     }
   }
 
-  /** Remember the answer for this version, so later requests never show the dialog again. */
+  /** Remember the answer for this install, so later requests never show the dialog again. */
   remember(granted: boolean): void {
+    SensorGate.memoryAsked = true;
+    SensorGate.memoryDecision = granted;
     if (!this.store) {
       return;
     }
     try {
-      this.store.putSync(KEY_VERSION, this.version);
+      this.store.putSync(KEY_ASKED, true);
       this.store.putSync(KEY_DECISION, granted ? GRANTED : 'denied');
       // putSync only changes memory; flush is what survives a WebView eviction or a restart.
       this.store.flush().catch((error: BusinessError) => {

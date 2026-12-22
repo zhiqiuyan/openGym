@@ -54,6 +54,10 @@ struct Index {
   private bridge: HarmonyBridge = new HarmonyBridge();
   private appPlugin: AppPlugin = new AppPlugin();
   private sensorGate: SensorGate | null = null;
+  // First-launch sensor prompt: one dialog at a time; requests that arrive while it is open
+  // wait and get the same answer, instead of stacking dialogs on top of each other.
+  private sensorAsking: boolean = false;
+  private sensorPending: OnPermissionRequestEvent[] = [];
   // The system's light/dark mode, mirrored from AppStorage. Watching it lets the page follow the
   // OS live instead of reading the scheme once on mount (Configuration / AppStorage: official
   // dark-light adaptation pattern).
@@ -163,6 +167,24 @@ struct Index {
     return false;
   }
 
+  /**
+   * Resolve the one-time sensor prompt: remember the answer for good, then settle every
+   * request that waited on it with the same decision.
+   */
+  private answerSensor(gate: SensorGate | null, granted: boolean): void {
+    gate?.remember(granted);
+    this.sensorAsking = false;
+    const pending: OnPermissionRequestEvent[] = this.sensorPending;
+    this.sensorPending = [];
+    for (const ev of pending) {
+      if (granted) {
+        ev.request.grant(ev.request.getAccessibleResource());
+      } else {
+        ev.request.deny();
+      }
+    }
+  }
+
   build() {
     Column() {
       Web({ src: APP_ORIGIN + '/index.html', controller: this.controller })
@@ -183,9 +205,9 @@ struct Index {
           return this.intercept(event);
         })
         // Christmas 'shake for a snow globe' reads devicemotion from the page. ArkWeb reports
-        // ProtectedResourceType.TYPE_SENSOR here. Ask only on the first use of an installed
-        // version; afterwards answer with the remembered decision, so opening the page again
-        // never flashes a permission dialog (SensorGate, common/SensorGate.ets).
+        // ProtectedResourceType.TYPE_SENSOR here. Ask only on the first launch after the app is
+        // installed; every later request (restarts and app updates included) answers silently
+        // with the remembered decision (SensorGate, common/SensorGate.ets).
         .onPermissionRequest((event: OnPermissionRequestEvent) => {
           if (!event) return;
           const resources: string[] = event.request.getAccessibleResource();
@@ -195,22 +217,19 @@ struct Index {
           if (!hasSensor) { event.request.deny(); return; }
           const gate: SensorGate | null = this.sensorGate;
           if (!gate || gate.shouldAsk()) {
+            this.sensorPending.push(event);
+            if (this.sensorAsking) return;
+            this.sensorAsking = true;
             this.uiContext.showAlertDialog({
               title: '摇一摇，雪花水晶球',
               message: '允许页面使用运动传感器，摇一摇手机就能让水晶球里的雪花飘起来，好吗？',
-              primaryButton: { value: '拒绝', action: () => {
-                gate?.remember(false);
-                event.request.deny();
-              } },
-              secondaryButton: { value: '允许', action: () => {
-                gate?.remember(true);
-                event.request.grant(resources);
-              } },
-              cancel: () => { gate?.remember(false); event.request.deny(); }
+              primaryButton: { value: '拒绝', action: () => { this.answerSensor(gate, false); } },
+              secondaryButton: { value: '允许', action: () => { this.answerSensor(gate, true); } },
+              cancel: () => { this.answerSensor(gate, false); }
             });
             return;
           }
-          // Already answered for this version: no dialog, just apply the same decision.
+          // Already answered once for this install: no dialog, just apply the same decision.
           if (gate.granted()) { event.request.grant(resources); } else { event.request.deny(); }
         })
         .onPageEnd(() => {

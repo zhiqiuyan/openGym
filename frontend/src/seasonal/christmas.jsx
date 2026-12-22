@@ -223,13 +223,21 @@ if (typeof document !== 'undefined') {
 
 /* Santa's flight: an occasional pass of the whole team across the screen, over the page but under
    every bar and sheet, letting taps through and fading away at the first touch. At
-   most one per screen visit, a few seconds after it opens, and never again within FLIGHT_GAP_MS,
-   so it stays a treat and not a screensaver. Never on the workout screen, never with reduced
-   motion, never while the app is in the background. */
-export const FLIGHT_GAP_MS = 90 * 1000
-export const FLIGHT_PAUSE_MS = 6000
+   most one per screen visit, well after it opens, and never again within FLIGHT_GAP_MS; the
+   last pass is remembered across restarts too, so opening the app does not summon him. It stays
+   a treat and not a screensaver. Never on the workout screen, never with reduced motion, never
+   while the app is in the background. */
+export const FLIGHT_GAP_MS = 10 * 60 * 1000
+export const FLIGHT_PAUSE_MS = 20 * 1000
+const FLIGHT_STORE_KEY = 'og-christmas-last-flight'
 let lastFlight = 0
-export const _resetFlightForTests = () => { lastFlight = 0 }
+try {
+  lastFlight = Number(window.localStorage.getItem(FLIGHT_STORE_KEY)) || 0
+} catch (e) { lastFlight = 0 }
+export const _resetFlightForTests = () => {
+  lastFlight = 0
+  try { window.localStorage.removeItem(FLIGHT_STORE_KEY) } catch (e) { /* storage unavailable */ }
+}
 
 /**
  * The snow and Santa's flights. On the workout screen (`hidden`) only the snow, and only with
@@ -256,6 +264,7 @@ export function Layer({ hidden, fresh, workout }) {
       tm = setTimeout(() => {
         if (reducedMotion() || document.hidden || Date.now() - lastFlight < FLIGHT_GAP_MS) return
         lastFlight = Date.now()
+        try { window.localStorage.setItem(FLIGHT_STORE_KEY, String(lastFlight)) } catch (e) { /* storage unavailable */ }
         setFlight(n => n + 1)
       }, FLIGHT_PAUSE_MS + Math.random() * 4000)
     }
