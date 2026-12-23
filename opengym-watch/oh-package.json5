@@ -1,0 +1,8 @@
+{
+  "modelVersion": "6.0.0",
+  "name": "opengym-watch",
+  "version": "1.4.7",
+  "description": "智练场（openGym）的华为手表版：在手腕上记录每一次训练。",
+  "dependencies": {},
+  "devDependencies": {}
+}

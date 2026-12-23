@@ -1,0 +1,13 @@
+{
+  "color": [
+    { "name": "start_window_background", "value": "#000000" },
+    { "name": "bg", "value": "#000000" },
+    { "name": "surface", "value": "#14171A" },
+    { "name": "surface_high", "value": "#262B31" },
+    { "name": "text", "value": "#FFFFFF" },
+    { "name": "text_muted", "value": "#9BA3AC" },
+    { "name": "accent", "value": "#B8F23F" },
+    { "name": "accent_text", "value": "#0C1400" },
+    { "name": "danger", "value": "#FF6B6B" }
+  ]
+}

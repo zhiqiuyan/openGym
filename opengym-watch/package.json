@@ -1,0 +1,11 @@
+{
+  "name": "opengym-watch",
+  "version": "1.4.7",
+  "ohos": { "org": "huawei", "buildTool": "hvigor", "directoryLevel": "project" },
+  "description": "智练场（openGym）的华为手表版：在手腕上记录每一次训练。",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "@ohos/hvigor": "6.26.9",
+    "@ohos/hvigor-ohos-plugin": "6.26.9"
+  }
+}

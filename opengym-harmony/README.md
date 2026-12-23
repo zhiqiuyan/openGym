@@ -8,6 +8,8 @@ NOTICE、源码链接与 AGPL 归属保持不变。
 当前交付：**1.4.7 / versionCode 10016 / r5**，HarmonyOS 7（API 26）、DevEco Studio 26.0.0 Release。
 r5 未签名 HAP 已构建并校验，附件已上传到 <https://github.com/zhiqiuyan/openGym/releases/tag/harmony-v1.4.7>（r5 HAP + `.sha256` + `SHA256SUMS` + `SHA256SUMS-r5`，r4 旧附件已清理），Release 正文为 r5；源码提交 `d3928783` 已推送，`harmony` 分支与 tag `harmony-v1.4.7` 均已指向该提交。r5 改动：圣诞老人飞行间隔 90 秒 → 10 分钟、首次等待 6–10 秒 → 20–24 秒，并跨重启记忆上次出现时间；传感器授权弹窗改为仅在首次安装后出现一次（不再随 `versionCode` 重置），首次弹窗期间的并发请求排队共用同一答案。
 
+配套的华为手表原生应用（HarmonyOS wearable）见 [`../opengym-watch/README.md`](../opengym-watch/README.md)。
+
 ## 鸿蒙版是什么
 
 智练场是开源健身与自重训练记录工具 openGym 的 HarmonyOS 版本线。上游

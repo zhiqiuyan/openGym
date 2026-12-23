@@ -1,0 +1,11 @@
+{
+  "app": {
+    "bundleName": "ch.duartesantos.opengym.watch",
+    "vendor": "openGym",
+    "versionCode": 10001,
+    "versionName": "1.4.7",
+    "buildVersion": "1",
+    "icon": "$media:layered_image",
+    "label": "$string:app_name"
+  }
+}

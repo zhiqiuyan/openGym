@@ -1,0 +1,8 @@
+{
+  "name": "entry",
+  "version": "1.4.7",
+  "description": "智练场手表版入口模块。",
+  "main": "",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {}
+}
